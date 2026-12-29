@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "record-groove",
+  "title": "Record Groove / Vinyl",
+  "kind": "python",
+  "knobs": ["Speed", "Depth", "Hue", "Studio Light"],
+  "abilities": ["Needle Sparks", "Laser Read", "Color Pressing"],
+  "scale": 0.65,
+  "bloom": true,
+  "trails": false
+}

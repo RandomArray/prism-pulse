@@ -1,9 +1,11 @@
 # Prism Pulse
 
 Prism Pulse is a standalone, MilkDrop-inspired music visualizer for Windows.
-Mix 57 audio-reactive scenes with 12 transition styles using the keyboard,
+Mix 62 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
+
+![Inside a breaking wave, a crystal cave, star pillars, a record groove, a kelp forest and the lighthouse](preview/Far-Horizons.png)
 
 ![A ringed planet, a volcano, a koi pond, hot-air balloons and a snowflake](preview/Earth-and-Sky.png)
 
@@ -105,7 +107,7 @@ After restarting Chrome, look up its new process ID before launching again.
 The HUD names the current abilities and effects. With the HUD hidden, a short
 notice confirms each action unless you started with `--clean`.
 
-- **Abilities**: 43 scenes have their own, listed below. The others use
+- **Abilities**: 48 scenes have their own, listed below. The others use
   Shockwave, Starburst and Time Surge.
 - **Lenses**: mirror, kaleido, droste, planet, liquid, crystal, slices and prism.
 - **Looks**: ember, abyss, noir, acid, hologram, etching and dream.
@@ -218,6 +220,17 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
   then begins a new approach. Music only touches the light: each frequency warms
   its own orbit, kicks send soft echoes across the disk and highs stir the stars.
   (Polar Jets, Star Feast, Plunge)
+- **Barrel Wave** (`barrel-wave`): ride inside a breaking wave, with the sun at
+  the end of the tube. (Close the Barrel, Whitewater, Night Glow)
+- **Crystal Cave** (`crystal-cave`): drift between crystal beams as big as tree
+  trunks, lit by wandering lamps. (Inner Fire, Resonance, Flood of Light)
+- **Star Pillars** (`star-pillars`): towering clouds of dust in a nebula, carved
+  by the light of newborn stars. (Star Birth, Stellar Wind, Supernova)
+- **Record Groove** (`record-groove`): follow the needle down the groove of a
+  record while the music is cut into its walls. (Needle Sparks, Laser Read,
+  Color Pressing)
+- **Kelp Forest** (`kelp-forest`): sunbeams and shoals of fish in an undersea
+  forest. (Silver Shoal, Sun Shafts, Living Light)
 - **Ringed Giant** (`ringed-giant`): skim the icy rings of a gas giant and sink
   through them to the other side. (Aurora Crown, Ring Waves, Comet Rain)
 - **Volcano Night** (`volcano-night`): lava rivers run down an island volcano
