@@ -2,10 +2,10 @@
   "api": 1,
   "id": "dune-monolith",
   "title": "Dune Monolith / 3D",
-  "kind": "shader",
+  "kind": "python",
   "knobs": ["Travel", "Dunes", "Hue", "Glyphs"],
   "abilities": ["Levitate", "Sandstorm", "Eclipse"],
-  "scale": 0.6,
+  "scale": 0.56,
   "bloom": true,
   "trails": false
 }

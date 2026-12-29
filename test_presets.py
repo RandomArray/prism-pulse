@@ -97,8 +97,8 @@ class PresetTests(unittest.TestCase):
                 catalog = discover([directory])
             self.assertFalse(catalog["dry"].trails)
             self.assertEqual(catalog["dry"].scale, .5)
-            self.assertTrue(catalog["glass-reactor"].trails)
-            self.assertEqual(catalog["glass-reactor"].scale, 1.)
+            self.assertTrue(catalog["hypercube"].trails)
+            self.assertEqual(catalog["hypercube"].scale, 1.)
             for key in ("broken", "tiny", "flagged"):
                 self.assertNotIn(key, catalog)
             self.assertIn("trails must be true or false", warnings.getvalue())

@@ -2,7 +2,10 @@
   "api": 1,
   "id": "glass-reactor",
   "title": "Glass Reactor / 3D",
-  "kind": "shader",
+  "kind": "python",
+  "knobs": ["Spin", "Refraction", "Hue", "Glow"],
+  "abilities": ["Overload", "Prism Light", "Ring Storm"],
+  "scale": 0.66,
   "bloom": true,
-  "knobs": ["Spin", "Refraction", "Hue", "Echo"]
+  "trails": false
 }
