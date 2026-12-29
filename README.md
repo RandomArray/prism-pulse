@@ -5,6 +5,8 @@ Mix 88 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
 
+![Weathered slabs in a desert at dusk and a glass block with a burning core](preview/Glass-and-Dunes.png)
+
 ![A breaking wave, a storm canyon, a fjord under the aurora, a spiral galaxy and a moonlit meadow](preview/Sharper-Classics.png)
 
 ![A world turtle, a phoenix, a brass orrery, a Dyson swarm and electron clouds](preview/Myth-and-Matter.png)
@@ -119,7 +121,7 @@ After restarting Chrome, look up its new process ID before launching again.
 The HUD names the current abilities and effects. With the HUD hidden, a short
 notice confirms each action unless you started with `--clean`.
 
-- **Abilities**: 74 scenes have their own, listed below. The others use
+- **Abilities**: 75 scenes have their own, listed below. The others use
   Shockwave, Starburst and Time Surge.
 - **Lenses**: mirror, kaleido, droste, planet, liquid, crystal, slices and prism.
 - **Looks**: ember, abyss, noir, acid, hologram, etching and dream.
@@ -373,8 +375,8 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
 - **Storm Cathedral** (`storm-cathedral`): flight between walls of thundercloud toward
   the evening sun.
   (Lightning, Cyclone, Golden Hour)
-- **Dune Monolith** (`dune-monolith`): a desert crossing among glyph-covered
-  slabs. (Levitate, Sandstorm, Eclipse)
+- **Dune Monolith** (`dune-monolith`): a dusk crossing among weathered slabs
+  whose carved signs burn with the music. (Levitate, Sandstorm, Eclipse)
 - **Mandala Engine** (`mandala-engine`): endless engraved mandalas that unfold
   as you zoom. (Unfold, Flower of Life, Zoom Rush)
 - **Infinite Relic** (`infinite-relic`): flight through an ancient fractal
@@ -405,8 +407,9 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
   with procedurally placed cubes, diamonds, rings, and trefoil sculptures.
 - **Vector Bloom**: a 2D oscilloscope and kaleidoscope that folds the live
   frequency spectrum into its outline.
-- **Glass Reactor**: an analytic 3D reflection/refraction shader with a
-  spinning cube, a spectral sky, and recursive echoes.
+- **Glass Reactor** (`glass-reactor`): a turning block of solid glass with a
+  burning core and brass rings inside. Light bends, splits into colors and
+  bounces within it. (Overload, Prism Light, Ring Storm)
 - **Hyperwire**: a tesseract rotated through true 4D planes and projected
   into 3D and onto the screen. Beat phase chases down its 32 edges.
 - **Liquid Feedback**: MilkDrop-style warped feedback with a circular

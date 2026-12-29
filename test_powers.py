@@ -152,7 +152,7 @@ class SteadyCameraTests(unittest.TestCase):
                      "cloud-dragon", "sunken-city", "total-eclipse", "sphere-cathedral", "ascent",
                      "ghost-ship", "magnetar", "fractal-citadel", "night-train", "colossi",
                      "world-turtle", "phoenix", "orrery", "dyson-swarm", "electron-clouds",
-                     "storm-cathedral", "aurora-fjord"):
+                     "storm-cathedral", "aurora-fjord", "dune-monolith", "glass-reactor"):
             with self.subTest(preset=name):
                 self.check(load_visual(name))
 
