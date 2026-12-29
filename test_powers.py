@@ -151,7 +151,8 @@ class SteadyCameraTests(unittest.TestCase):
                      "battlecruiser", "battle-moon", "trench-run", "first-contact", "night-visit", "the-visitors",
                      "cloud-dragon", "sunken-city", "total-eclipse", "sphere-cathedral", "ascent",
                      "ghost-ship", "magnetar", "fractal-citadel", "night-train", "colossi",
-                     "world-turtle", "phoenix", "orrery", "dyson-swarm", "electron-clouds"):
+                     "world-turtle", "phoenix", "orrery", "dyson-swarm", "electron-clouds",
+                     "storm-cathedral", "aurora-fjord"):
             with self.subTest(preset=name):
                 self.check(load_visual(name))
 

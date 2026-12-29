@@ -151,6 +151,14 @@ SKY = LAND + """
 in vec2 uv;
 uniform mat3 basis;
 out vec4 color;
+uniform sampler3D fog;
+float puff(vec3 p) { return texture(fog,p/16.).r; }
+// Grey highlands, dark lava plains, and craters whose rims catch the low light. Young ones have rays.
+vec3 moonFace(vec3 n, float R) {
+    const vec3 SUN = normalize(vec3(-.62,.34,.72)); vec3 q = n+vec3(seed*7.,2.,5.); float plain = smoothstep(.5,.62,puff(q*2.3)*.7+puff(q*5.1+3.)*.22+puff(q*13.)*.12+.05*n.y-.04*n.x), rough = puff(q*17.)*.5+puff(q*39.)*.3+puff(q*83.)*.2, relief = 0., bright = 0.; vec2 at = n.xy/(.55+.45*n.z);
+    for (int i=0;i<4;i++) { float f = float(i), size = 3.2*pow(2.05,f); vec2 g = at*size+f*7.3+seed*5., id = floor(g); for (int k=0;k<4;k++) { vec2 cell = id+vec2(k%2,k/2)-step(fract(g),vec2(.5)); float h = h2(cell+f*31.); if (h > .62-.35*plain) continue; vec2 v = g-cell-.5-.32*(vec2(h2(cell+3.),h2(cell+11.))-.5); float w = .09+.3*fract(h*17.)*fract(h*17.), a = length(v)/w; if (a > 6.) continue; float side = dot(v/max(length(v),1e-3),SUN.xy); relief += (smoothstep(.55,.92,a)*smoothstep(1.12,.95,a)*-side*1.5+smoothstep(.9,1.05,a)*smoothstep(1.7,1.05,a)*side*.6-.12*smoothstep(1.,.6,a))/(1.+.35*f); if (h < .035) bright += (.5+.5*sin(atan(v.y,v.x)*11.+h*90.))*exp(-a*.55)*smoothstep(.8,1.3,a); } }
+    float lit = dot(normalize(n+.22*vec3(puff(q*17.+.2)-puff(q*17.),puff(q*17.+vec3(0.,.2,0.))-puff(q*17.),0.)*4.),SUN), day = smoothstep(-.02,.5,lit); vec3 c = mix(vec3(.98,.95,.88),vec3(.5,.51,.54),plain*.85)*(.78+.42*rough)+bright*.22; return c*max(day*(1.+relief*(1.1-.55*max(lit,0.)))*1.02,0.)+vec3(.012,.018,.03);
+}
 float ridge(float x, float s) { return noise(vec2(x*2.,s))*.55+noise(vec2(x*5.3,s+3.))*.27+noise(vec2(x*13.,s+7.))*.13; }
 void main() {
     vec2 p = (uv-.5)*vec2(resolution.x/resolution.y,1.);
@@ -163,21 +171,8 @@ void main() {
     vec2 f = fract(s)-.5;
     c += smoothstep(.94,1.,id)*exp(-dot(f,f)*46.)*vec3(.8,.9,1.)*(.55+.4*sin(time*1.8+id*300.)+drums.z*.8)*smoothstep(.02,.2,y);
     vec2 m = d.xy/max(-d.z,.2)-vec2(.2+.03*sin(time*.03),.36);
-    float R = .185+.004*drums.w, r = length(m)/R;
-    if (r < 1.) {
-        vec3 n = vec3(m/R,sqrt(1.-r*r));
-        vec2 q = n.xy/(1.+n.z)*3.2+seed*9.;
-        float maria = smoothstep(.34,.66,noise(q*1.2)*.65+noise(q*3.1)*.35);
-        float pits = 0.;
-        for (int i=0;i<3;i++) {
-            vec2 g = q*(2.3+2.6*float(i)), o = floor(g)+.5+.5*vec2(h2(floor(g))-.5,h2(floor(g)+9.)-.5);
-            float a = distance(g,o)/(.12+.25*h2(floor(g)+4.));
-            pits += (exp(-pow((a-1.)*4.,2.))*.5-exp(-a*a*2.)*.45)/(1.+float(i));
-        }
-        float lit = pow(max(dot(n,normalize(vec3(-.35,.3,.9))),0.),.6);
-        vec3 face = mix(vec3(1.,.96,.86),vec3(.5,.55,.66),maria*.75)*(1.+.3*pits)*lit;
-        c = mix(c,face*(.35+.65*moon),smoothstep(1.,.975,r));
-    }
+    float R = .165, r = length(m)/R;
+    if (r < 1.) c = mix(c,moonFace(vec3(m/R,sqrt(1.-r*r)),R)*(.3+.6*moon),smoothstep(1.,1.-2.2/(resolution.y*R),r));
     c += vec3(.55,.7,1.)*(exp(-max(r-1.,0.)*2.1)*.2+exp(-max(r-1.,0.)*9.)*.24)*step(1.,r)*moon*(1.+.35*drums.w);
     // Thin clouds pass in front of the moon.
     vec2 w = vec2(d.x*1.6+time*.012,d.y*6.)/(y+.35);
@@ -186,6 +181,8 @@ void main() {
     float x = d.x/max(-d.z,.2);
     for (int i=0;i<3;i++) {
         float k = float(i), top = (.16-.045*k)*ridge(x+k*4.+eye.z*.004*(k+1.),seed*20.+k*5.)+.012;
+        // Conifers stand along the nearest hill.
+        if (i == 2) for (int j=0;j<2;j++) { float s = x*(70.+47.*float(j))+eye.z*.35, n = floor(s), h = h2(vec2(n,float(j)+3.)), u = abs(fract(s)-.5)*2.; top += (.008+.02*h)*step(.35,h+.5*noise(vec2(n*.13,2.)))*max(1.-u*(1.15+.35*sin(u*26.)),0.)*(j == 0 ? 1. : .6); }
         vec3 far = mix(night*.1+vec3(.03,.055,.1)*moon,night*.02,k*.42);
         c = mix(c,far,smoothstep(top+.0015,top-.0015,d.y));
     }
@@ -201,6 +198,7 @@ class Meadow:
         self.last, self.walk = None, 0.
         try:
             self.sky = self.gl.screen(SKY)
+            self.fog = kit.noise_volume(self.gl)
             self.layers = {name: self.gl.keep(ctx.vertex_array(self.gl.program(vertex, fragment), [])) for
                            name, vertex, fragment in (("soil", SOIL, FLAT), ("grass", GRASS, FLAT), ("lights", LIGHTS, GLOW))}
         except BaseException:
@@ -219,12 +217,13 @@ class Meadow:
         # The hills never exceed this height near the path, so the lens stays above the grass.
         eye[1] = 1.55 + .1 * math.sin(t * .21) + .5 * frame.powers[2]
         look = eye + [.16 * math.sin(t * .07), .11 - .06 * frame.powers[2], -1.]
-        view = kit.look_at(eye, look, (.035 * frame.sway, 1., 0.))
+        view = kit.look_at(eye, look, (0., 1., 0.))
         vp = kit.perspective(53, width / height, .08, 90.) @ view
         audio.use(0)
         shared = dict(vp=vp, eye=tuple(eye))
         self.sky.program["basis"].write(view[:3, :3].astype("f4").tobytes())
-        kit.set_frame(self.sky.program, frame, **shared)
+        self.fog.use(3)
+        kit.set_frame(self.sky.program, frame, fog=3, **shared)
         self.sky.render(vertices=3)
         ctx.enable(gl.DEPTH_TEST)
         for name in ("soil", "grass"):
