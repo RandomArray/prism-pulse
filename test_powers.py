@@ -145,7 +145,8 @@ class SteadyCameraTests(unittest.TestCase):
                      "polytope-120", "infinite-library", "clockwork-canyon", "murmuration",
                      "cylinder-world", "lighthouse-storm", "singing-sand", "bubble-universe",
                      "tesseract-library", "living-sun", "rose-window", "world-tree",
-                     "ringed-giant", "volcano-night", "balloon-dawn", "ice-crystal"):
+                     "ringed-giant", "volcano-night", "balloon-dawn", "ice-crystal",
+                     "barrel-wave", "crystal-cave", "star-pillars", "record-groove", "kelp-forest"):
             with self.subTest(preset=name):
                 self.check(load_visual(name))
 
@@ -204,6 +205,55 @@ class GeometryTests(unittest.TestCase):
             # None of them runs into the camera.
             flying = fleet[:, 3] > .5
             self.assertGreater((np.linalg.norm(fleet[flying, :3] - eye, axis=1) - fleet[flying, 3]).min(), 0.)
+
+    def test_the_camera_threads_between_the_crystals(self):
+        module = load_visual("crystal-cave")
+        for seed in (.1, .42, .9):
+            with mock.patch.object(module.kit, "Resources"):
+                scene = module.create(mock.MagicMock(), None)
+            scene.key, scene.groups = seed, {}
+            before = None
+            for s in np.arange(0, 250, .05):
+                scene.s = s
+                rows = scene.crystals()
+                self.assertLessEqual(len(rows), module.NEAR)
+                eye = scene.camera()[0]
+                away = eye - rows[:, :3]
+                along = np.clip((away * rows[:, 4:7]).sum(1), -rows[:, 7], rows[:, 7])
+                gap = np.linalg.norm(away - along[:, None] * rows[:, 4:7], axis=1) - 1.2 * rows[:, 3]
+                self.assertGreater(gap.min(), .05)
+                # Crystals grow in from nothing and are gone from view before they are dropped.
+                if before is not None:
+                    new = ~np.isin(rows[:, 8], before)
+                    self.assertLess(rows[new, 3].max(initial=0), .01)
+                before = rows[:, 8].copy()
+
+    def test_the_path_through_the_kelp_stays_open(self):
+        module = load_visual("kelp-forest")
+        with mock.patch.object(module.kit, "Resources"):
+            scene = module.create(mock.MagicMock(), None)
+        self.assertAlmostEqual(scene.lane(3.), scene.lane(3. - module.DEEP))
+        for seed in (.1, .5, .9):
+            roots = scene.plant(seed)
+            self.assertEqual(roots.shape, (module.STALKS, 4))
+            for z in np.linspace(0, module.DEEP, 300):
+                gap = np.hypot(roots[:, 0] - scene.lane(z), (roots[:, 1] - z + 13) % module.DEEP - 13)
+                self.assertGreater(gap.min(), .6)
+
+    def test_loud_music_cuts_a_deeper_smooth_groove(self):
+        module = load_visual("record-groove")
+        deep = []
+        for loud in (0., 1.):
+            with mock.patch.object(module.kit, "Resources"):
+                scene = module.create(mock.MagicMock(), None)
+            for i in range(900):
+                scene._travel(SimpleNamespace(time=i / 30, seed=.4, knobs=(.5,) * 4, powers=(0.,) * 3, bands=(loud,) * 3,
+                                              kick=loud, snare=0., hat=loud, sub=loud, melody=loud))
+            # The groove joins up with itself, and nowhere is it steeper than the wave it carries.
+            steepest = np.abs(np.diff(scene.wave, append=scene.wave[0])).max()
+            self.assertLess(np.abs(np.diff(scene.cut, append=scene.cut[0])).max(), 1.05 * steepest)
+            deep.append(np.abs(scene.cut).max())
+        self.assertGreater(deep[1], 2 * deep[0])
 
     def test_every_snowflake_fits_the_lens(self):
         module = load_visual("ice-crystal")
@@ -361,7 +411,7 @@ class SceneAbilityTests(unittest.TestCase):
         catalog = discover([])
         self.assertIsNone(catalog["wormhole"].abilities)
         declared = [p for p in catalog.values() if p.abilities and p.kind != "world"]
-        self.assertGreaterEqual(len(declared), 37)
+        self.assertGreaterEqual(len(declared), 42)
         for preset in declared:
             code = preset.path.read_text(encoding="utf-8")
             for index, axis in enumerate("xyz"):

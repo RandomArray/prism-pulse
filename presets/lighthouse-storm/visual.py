@@ -65,12 +65,14 @@ float solid(vec3 p) {
     what = b < a ? 1 : 0;
     return min(a,b);
 }
-// How much of the turning beam reaches a point.
+// The beam's radius at a distance from the lamp.
+float spread(float along) { return .2+along*.011; }
+// How much of the turning beam reaches a point: it thins as it widens, and rain takes a share of every meter.
 float beam(vec3 p) {
-    vec3 v = p-LAMP; float r = length(v.xz);
-    vec2 d = vec2(cos(sweep),sin(sweep));
-    float side = dot(v.xz,vec2(-d.y,d.x)), along = abs(dot(v.xz,d)), wide = .22+along*.045;
-    return exp(-(side*side+v.y*v.y*.8)/(wide*wide))*(1.6/(1.+along*.16));
+    vec3 v = p-LAMP; vec2 d = vec2(cos(sweep),sin(sweep));
+    float side = dot(v.xz,vec2(-d.y,d.x)), along = abs(dot(v.xz,d)), wide = spread(along);
+    float miss = (side*side+v.y*v.y)/(wide*wide);
+    return (exp(-miss)+.07*exp(-miss*.09))*.2/wide*exp(-along*.043)*2.3;
 }
 vec3 beamColor() { return mix(vec3(1.,.93,.74),dye(.1),.18); }
 vec3 sky(vec3 d, float strike) {
@@ -168,15 +170,20 @@ void main() {
     } else { dist = 90.; c = sky(rd,1.); }
     if (dist < 89.) c = mix(c,air,1.-exp(-pow(dist*.0125,1.5)));
     // Rain and spray catch the beam.
-    // The view ray passes the beam's axis once, so its glow has a closed form.
+    // Add up the light scattered toward us wherever this line of sight runs through the beam. The lens keeps
+    // the beam narrow, so perspective draws it to a point while the rain slowly swallows it.
     vec3 axis = vec3(cos(sweep),0.,sin(sweep)), gap = LAMP-eye;
-    float lean = dot(axis,rd), slant = max(1.-lean*lean,.012);
-    float when = (dot(gap,rd)-lean*dot(gap,axis))/slant, along = when*lean-dot(gap,axis);
-    if (slant < .013) when = 0.;
-    float wide = .22+abs(along)*.045, miss = length(eye+rd*when-LAMP-axis*along);
-    vec3 at = eye+rd*clamp(when,0.,60.);
-    float sum = exp(-miss*miss/(wide*wide))*wide/sqrt(slant)*1.6/(1.+abs(along)*.16)*smoothstep(0.,1.5,when)*smoothstep(-.6,.6,dist-when);
-    sum *= .6+.8*puffs(at.xz*.35+vec2(time*.5,at.y));
+    float lean = dot(axis,rd), slant = max(1.-lean*lean,1e-5), when = (dot(gap,rd)-lean*dot(gap,axis))/slant;
+    float half_ = 6.*spread(abs(when*lean-dot(gap,axis)))/sqrt(slant), from = clamp(when-half_,0.,dist), to = clamp(when+half_,0.,min(dist,120.));
+    float sum = 0.;
+    if (to > from) {
+        const int N = 20; float part = (to-from)/float(N);
+        for (int i=0;i<N;i++) {
+            float x = from+(float(i)+.5)*part; vec3 at = eye+rd*x;
+            sum += beam(at)*exp(-x*.026)*(.68+.76*puff(at.xz*.3+vec2(time*.5,at.y*.6)));
+        }
+        sum *= part*.62;
+    }
     c += beamColor()*sum*.75*power;
     float lampGap = length(cross(LAMP-eye,rd)); if (!land || s > length(LAMP-eye)-.7) c += beamColor()*(exp(-lampGap*2.6)*.5+exp(-lampGap*.7)*.09)*power*(.8+.5*pow(abs(dot(normalize(eye.xz),vec2(cos(sweep),sin(sweep)))),24.)*3.);
     for (int k=0;k<3;k++) {

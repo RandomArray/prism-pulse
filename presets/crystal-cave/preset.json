@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "crystal-cave",
+  "title": "Crystal Cave / Giants",
+  "kind": "python",
+  "knobs": ["Drift", "Clarity", "Hue", "Lamplight"],
+  "abilities": ["Inner Fire", "Resonance", "Flood of Light"],
+  "scale": 0.46,
+  "bloom": true,
+  "trails": false
+}

@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "star-pillars",
+  "title": "Star Pillars / Nebula",
+  "kind": "python",
+  "knobs": ["Drift", "Density", "Hue", "Starlight"],
+  "abilities": ["Star Birth", "Stellar Wind", "Supernova"],
+  "scale": 0.5,
+  "bloom": true,
+  "trails": false
+}

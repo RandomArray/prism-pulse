@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "kelp-forest",
+  "title": "Kelp Forest / Undersea",
+  "kind": "python",
+  "knobs": ["Drift", "Current", "Hue", "Sunlight"],
+  "abilities": ["Silver Shoal", "Sun Shafts", "Living Light"],
+  "scale": 0.85,
+  "bloom": true,
+  "trails": false
+}
