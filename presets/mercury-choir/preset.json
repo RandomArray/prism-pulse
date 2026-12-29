@@ -2,9 +2,10 @@
   "api": 1,
   "id": "mercury-choir",
   "title": "Mercury Choir / 3D",
-  "kind": "shader",
+  "kind": "python",
   "knobs": ["Separation", "Viscosity", "Alloy", "Halo"],
-  "scale": 0.78,
+  "abilities": ["Ferrofluid", "Droplets", "Molten Gold"],
+  "scale": 0.9,
   "bloom": true,
   "trails": false
 }

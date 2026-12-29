@@ -2,8 +2,10 @@
   "api": 1,
   "id": "quaternion-julia",
   "title": "Quaternion Julia / 4D",
-  "kind": "shader",
-  "trails": false,
+  "kind": "python",
+  "knobs": ["W Slice", "Morph", "Hue", "Glow"],
+  "abilities": ["Open the Heart", "Molten Gold", "Fourth Turn"],
+  "scale": 0.8,
   "bloom": true,
-  "knobs": ["W Slice", "Morph", "Hue", "Glow"]
+  "trails": false
 }

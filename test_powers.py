@@ -16,7 +16,7 @@ import kit
 import main
 import scenery
 from powers import FUSIONS, LENSES, LOOKS, REST, Moment, Moments, Powers, Quality, Rack
-from presets import CameraControl, RenderFrame, discover
+from presets import WORLDS_ID, CameraControl, RenderFrame, discover
 
 
 class PowerTests(unittest.TestCase):
@@ -154,7 +154,9 @@ class SteadyCameraTests(unittest.TestCase):
                      "world-turtle", "phoenix", "orrery", "dyson-swarm", "electron-clouds",
                      "storm-cathedral", "aurora-fjord", "dune-monolith", "glass-reactor",
                      "tidal-orbit", "wormhole", "gyroid-cavern", "kaleido-cathedral",
-                     "cube-void", "star-whale", "spectrum-stage"):
+                     "cube-void", "star-whale", "spectrum-stage",
+                     "quaternion-julia", "mercury-choir", "aurelia-drift",
+                     "hypercube", "vector-bloom"):
             with self.subTest(preset=name):
                 self.check(load_visual(name))
 
@@ -501,7 +503,7 @@ class DragonTests(unittest.TestCase):
 class SceneAbilityTests(unittest.TestCase):
     def test_declared_abilities_are_used_by_the_scene(self):
         catalog = discover([])
-        self.assertIsNone(catalog["quaternion-julia"].abilities)
+        self.assertEqual([p.id for p in catalog.values() if p.kind != "world" and p.abilities is None], [WORLDS_ID])
         declared = [p for p in catalog.values() if p.abilities and p.kind != "world"]
         self.assertGreaterEqual(len(declared), 68)
         for preset in declared:
