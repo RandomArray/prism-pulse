@@ -1,0 +1,10 @@
+{
+  "api": 1,
+  "id": "living-coral",
+  "title": "Living Coral",
+  "kind": "python",
+  "knobs": ["Growth", "Species", "Hue", "Relief"],
+  "abilities": ["Spawn", "Mutation", "Tide"],
+  "bloom": true,
+  "trails": false
+}

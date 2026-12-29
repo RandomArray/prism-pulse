@@ -20,8 +20,8 @@ TAU = 2 * math.pi
 SHAPES = ("box", "cylinder", "sphere", "cone", "torus", "arch", "cliff", "crystal", "fir")
 STYLES = ("solid", "neon", "windows", "rock", "glass", "equalizer")
 REACTS = ("none", "bass", "mid", "high", "beat", "kick", "snare", "hat", "sub", "melody")
-SHOTS = ("ride", "chase", "orbit", "flyby", "crane")
-SHOT_FOV = dict(ride=78., chase=68., orbit=58., flyby=40., crane=52., free=75.)
+SHOTS = ("ride", "chase", "orbit", "flyby", "crane", "vista")
+SHOT_FOV = dict(ride=78., chase=68., orbit=58., flyby=40., crane=52., vista=64., free=75.)
 # Hollow shapes collide along their centerline: x radius, y radius, y center, tube thickness, arc.
 HOLLOW = {"torus": (.9, .9, 0., .1, TAU), "arch": (.9, 1.9, -1., .1, math.pi)}
 UP = np.array([0., 1., 0.])
@@ -212,6 +212,7 @@ class World:
 
     def __init__(self, title="World"):
         self.title = title
+        self.named = False  # show the title in the HUD
         self.rows = {}
         self.solid = {}
         self.models = {}
@@ -221,7 +222,8 @@ class World:
         self.planet = np.zeros(3)
         self.laser_banks = 0
         self.track = None
-        self.shots = SHOTS
+        self.shots = SHOTS[:5]
+        self.focus = None  # what the vista shot looks at; None uses the middle of the world
         self.fov = 0.
         self.sky = dict(top=np.array([.02, .03, .08]), horizon=np.array([.35, .18, .4]),
                         sun=unit([.4, .25, -1.]), sun_color=np.array([1., .8, .6]), stars=.5, aurora=.4)
@@ -351,7 +353,8 @@ class CameraRig:
     """Flies a camera along the world's track in time with the music.
 
     Shots: ride (first person), chase (behind the lead light), orbit, flyby
-    (parked beside the track as the lead passes) and crane (high and behind).
+    (parked beside the track as the lead passes), crane (high and behind) and
+    vista (past the lead toward the world's landmark).
     The director cuts on bar downbeats and goes for a hero shot on phrase
     boundaries; VJ controls arrive as presets.CameraControl.
     """
@@ -370,6 +373,7 @@ class CameraRig:
         self.orbit = float(self.random.random() * TAU)
         self.bank = 0.
         self.arm = None
+        self.rush = 0.
         self.free = None
         self.view = None
 
@@ -440,7 +444,8 @@ class CameraRig:
         groove = 0. if gentle else 2 * frame.knobs[1]
         beats_per_second = frame.bpm / 60 if locked else 2.
         speed = (track.speed * beats_per_second * control.speed * (.25 + 1.5 * frame.knobs[0])
-                 * (.45 if gentle else 1.))
+                 * (.45 if gentle else 1.) * (1 + 2.6 * frame.powers[2]))
+        self.rush = frame.powers[2]
         self.s = (self.s + speed * dt) % track.length
         lead, heading = track.at(self.s), track.tangent(self.s)
         right = unit(np.cross(heading, UP))
@@ -493,6 +498,12 @@ class CameraRig:
                 eye = self.anchor + UP * height
                 target = lead
                 bank = 0.
+            elif self.shot == "vista":
+                focus = world.focus if world.focus is not None else np.zeros(3)
+                away = unit((lead - focus) * [1, 0, 1])
+                eye = lead + away * 11 + UP * (5 + height)
+                target = focus * .75 + lead * .25
+                bank = 0.
             else:
                 eye = lead - heading * 12 + UP * (24 + height)
                 target = lead + heading * 8
@@ -506,7 +517,7 @@ class CameraRig:
         return self.view
 
     def _fov(self, shot, control):
-        fov = SHOT_FOV[shot] + self.world.fov + control.fov
+        fov = SHOT_FOV[shot] + self.world.fov + control.fov + 24 * self.rush
         return float(np.clip(fov, 12., 150.))
 
 
@@ -985,8 +996,270 @@ def laser_foundry(rng):
     return world
 
 
+SYLLABLES = ("ae", "vel", "thar", "io", "mir", "ka", "sol", "une", "or", "xi", "lun", "es", "dra", "phe", "nym",
+             "ul", "ta", "rhe", "cor", "ysh", "za", "el", "vor", "ish")
+
+
+def genesis(rng, radius=125.):
+    """A different planet every time: landform, sea, sky, flora, ruins and one colossal landmark."""
+    if not 100 <= radius <= 200:
+        raise ValueError("radius must be between 100 and 200")
+    name = "".join(rng.choice(SYLLABLES, int(rng.integers(2, 4)), replace=False)).title()
+    world = World(f"{name} {rng.choice(('Prime', 'Minor', 'II', 'IV', 'VII', 'Reach', 'Deep', 'Ascendant'))}")
+    world.named = True
+    hue = float(rng.random())
+    offset = float(rng.choice((.5, .38, .62, .33, .18)))
+    world.hues = (hue, hue + offset)
+    main, accent = world.hues
+    landform = str(rng.choice(("dunes", "alps", "mesas", "craters", "shards")))
+    sea = str(rng.choice(("water", "water", "lava", "clouds", "none")))
+    flora = str(rng.choice(("crystals", "fungi", "forest", "spires")))
+    ruins = str(rng.choice(("obelisks", "lanterns", "ribs", "rings")))
+    landmark = str(rng.choice(("orrery", "tower", "crown", "ziggurat", "portal", "tree")))
+    mood = str(rng.choice(("night", "dusk", "day", "ember", "ice")))
+
+    # Land
+    seed = int(rng.integers(1 << 20))
+    extent = radius * 1.35 + 120
+    xs = np.linspace(-extent, extent, 257)
+    x, z = np.meshgrid(xs, xs)
+    out = np.hypot(x, z)
+    rough = fbm(x / 60, z / 60, seed)
+    if landform == "dunes":
+        ridge = 1 - np.abs(2 * fbm((x + 26 * rough) / 52, (z + 40 * rough) / 90, seed + 3, 3) - 1)
+        heights = 20 * ridge ** 2.4 - 6
+    elif landform == "alps":
+        ridge = 1 - np.abs(2 * fbm(x / 95, z / 95, seed + 3, 6) - 1)
+        heights = 64 * ridge ** 4 + 7 * rough - 14
+    elif landform == "mesas":
+        level = rough * 7
+        step = np.floor(level) + smoothstep(.62, .95, level - np.floor(level))
+        heights = step * 9.5 - 27 + 2 * fbm(x / 11, z / 11, seed + 7, 3)
+    elif landform == "craters":
+        heights = 12 * rough - 6
+        for _ in range(16):
+            cx, cz = rng.uniform(-extent, extent, 2)
+            size = rng.uniform(14, 44)
+            d = np.hypot(x - cx, z - cz) / size
+            heights += size * .32 * np.exp(-((d - 1) / .22) ** 2) - size * .22 * np.exp(-(d / .7) ** 4)
+    else:
+        cells = np.abs(fbm(x / 34, z / 34, seed + 3, 2) - .5) * 2
+        heights = 34 * smoothstep(.2, .34, cells) * (.5 + rough) - 8
+    # A ring of peaks closes the horizon; a plaza at the center carries the landmark.
+    heights += smoothstep(radius * 1.35, extent, out) * (16 + 60 * rough)
+    plaza = smoothstep(66, 40, out)
+    heights = heights * (1 - plaza) + 3. * plaza
+    level = {"water": -2., "lava": -3., "clouds": -5., "none": None}[sea]
+
+    ink = palette(main)
+    dark = {"night": .55, "dusk": .8, "day": 1.1, "ember": .6, "ice": 1.}[mood]
+    low = (palette(main + .06) * .16 + .03) * dark
+    high = (palette(accent + .05) * .26 + (.34 if mood == "ice" else .14)) * dark
+    world.terrain = Terrain(heights, (-extent, -extent), 2 * extent, "grid" if rng.random() < .1 else "rock",
+                            low=low, high=high, hue=accent)
+    if level is not None:
+        color = {"water": palette(main + .1) * .09 + .01, "lava": palette(accent) * .5 + [.5, .1, 0.],
+                 "clouds": palette(main + .05) * .3 + .5 * dark}[sea]
+        world.water = dict(level=level, style=sea, color=color)
+
+    # The course rides a smoothed envelope of the ground, then the ground is carved to fit.
+    theta = np.linspace(0, TAU, 20, endpoint=False)
+    phase = rng.random(3) * TAU
+    reach = radius * (1 + .15 * np.sin(2 * theta + phase[0]) + .07 * np.sin(5 * theta + phase[1]))
+    px, pz = reach * np.cos(theta), reach * np.sin(theta)
+    ground = np.max([world.floor(px + dx, pz + dz) for dx in (-9, 0, 9) for dz in (-9, 0, 9)], axis=0)
+    ground = np.minimum(ground, 26)
+    for _ in range(3):
+        ground = np.maximum(ground * .5, .25 * np.roll(ground, 1) + .5 * ground + .25 * np.roll(ground, -1))
+    y = ground + 8 + 3 * np.sin(3 * theta + phase[2])
+    if level is not None:
+        y = np.maximum(y, level + 6)
+    world.track = track = Track(np.column_stack((px, y, pz)), loop=True, speed=2.8)
+    world.terrain.carve(track, clearance=5., radius=17.)
+    dense = track.points[::3]
+
+    def distance(spot):
+        return float(np.min(np.hypot(dense[:, 0] - spot[0], dense[:, 2] - spot[2])))
+
+    def land(spot):
+        return float(world.terrain.height(spot[0], spot[2]))
+
+    stone = (ink * .16 + .24) * dark
+
+    # Landmark
+    base = UP * land(np.zeros(3))
+    if landmark == "orrery":
+        hub = base + UP * 46
+        world.add("sphere", hub, (17, 17, 17), color=accent, glow=2.2, react="sub", pump=.14, style="neon")
+        for i in range(5):
+            span = 34 + 13 * i
+            world.add("torus", hub, (span, span, 1.5 + .3 * i), turn(rng.uniform(0, 180), rng.uniform(-70, 70)),
+                      color=main + .07 * i, glow=1.3, react=("kick", "mid", "snare", "high", "melody")[i],
+                      style="neon", spin=.32 - .05 * i)
+            angle = rng.random() * TAU
+            world.add("sphere", hub + np.array([math.cos(angle), .25 * math.sin(3 * angle), math.sin(angle)]) * span / 2,
+                      (3 + i,) * 3, color=main + .13 * i, style="glass", glow=.6, react="mid", bob=1.2)
+        world.add("cone", base + UP * 15, (15, 30, 15), color=stone, style="rock")
+    elif landmark == "tower":
+        for i in range(27):
+            size = 25 * (1 - i / 27) ** .7 + 3
+            world.add("box", base + UP * (2 + i * 4.3), (size, 4., size), turn(i * 9.), color=stone,
+                      style="windows" if i % 4 else "neon", glow=.9, react="mid", phase=(i / 27) % 1)
+        world.add("sphere", base + UP * 125, (7, 7, 7), color=accent, glow=3., react="beat", pump=.3)
+    elif landmark == "crown":
+        world.add("crystal", base + UP * 45, (20, 92, 20), color=accent, glow=1.1, react="sub", style="glass")
+        for ring, (count, tall, away, lean) in enumerate(((7, 58, 16, 15), (11, 34, 29, 27))):
+            for i in range(count):
+                yaw = 360 * i / count + 20 * ring
+                rot = turn(yaw, lean)
+                spot = base + turn(yaw)[:, 2] * away + rot[:, 1] * tall * .4
+                world.add("crystal", spot, (tall * .19, tall, tall * .19), rot, color=main + .05 * ring + .02 * i,
+                          glow=1.2, react=("mid", "high")[ring], style="glass")
+    elif landmark == "ziggurat":
+        for i in range(10):
+            size = 76 - 7 * i
+            world.add("box", base + UP * (2.4 + i * 4.8), (size, 4.8, size), color=stone * (.8 + .04 * i), style="rock")
+            for yaw in (0, 90, 180, 270):
+                side = turn(yaw)
+                world.add("box", base + UP * (4.6 + i * 4.8) + side[:, 2] * size / 2, (size, .45, .45), side,
+                          color=main + i * .03, glow=1.5, react="beat", style="neon", solid=False)
+        world.add("crystal", base + UP * 67, (11, 22, 11), color=accent, glow=2., react="kick", style="glass", spin=.7, bob=2.)
+        world.add("cylinder", base + UP * 190, (1.4, 240, 1.4), color=accent, glow=2.4, react="sub", style="neon")
+    elif landmark == "portal":
+        aim = turn(rng.uniform(0, 180))
+        for i in range(4):
+            span = 82 - 15 * i
+            world.add("torus", base + UP * 40, (span, span, 5 - i), aim, color=(main, accent)[i % 2], glow=1.7,
+                      react=("beat", "mid", "high", "melody")[i], style="neon")
+        world.add("sphere", base + UP * 40, (15, 15, 15), color=accent, style="glass", glow=1.6, react="sub", pump=.2)
+        for side in (-1, 1):
+            world.add("box", base + aim[:, 0] * side * 45 + UP * 22, (7, 48, 9), aim, color=stone, style="rock")
+    else:
+        for i in range(9):
+            size = 11 * (1 - i / 13)
+            lean = np.array([math.sin(i * .7), 0, math.cos(i * .9)]) * 1.3
+            world.add("cylinder", base + lean + UP * (3 + i * 6), (size, 6.6, size), color=stone * [1.1, .9, .8], style="rock")
+        for i in range(15):
+            yaw = i * 137.5
+            start = base + UP * (26 + 2. * i)
+            end = start + turn(yaw)[:, 2] * (32 - i) + UP * (9 + .5 * i)
+            world.beam(start, end, 1.5 - .05 * i, color=stone * [1.1, .9, .8])
+            for _ in range(9):
+                puff = end + rng.normal(0, 4.4, 3)
+                size = rng.uniform(2.2, 6.5)
+                world.add("sphere", puff, (size, size * .8, size), color=main + rng.uniform(-.07, .07), glow=.75,
+                          react=("mid", "high", "melody")[i % 3], pump=.2, bob=.35, solid=False)
+
+    # Gateways over the course, and floating discs that it crosses.
+    stations = (np.arange(6) + rng.uniform(.2, .8, 6)) * track.length / 6
+    for n, s in enumerate(stations):
+        spot, heading = track.at(s), track.tangent(s)
+        frame = facing([heading[0], 0., heading[2]])
+        if n % 3 == 2:
+            top = spot[1] - 3.6
+            world.add("cylinder", spot * [1, 0, 1] + UP * (top - .5), (13, 1., 13), color=stone, style="solid")
+            world.add("torus", spot * [1, 0, 1] + UP * (top - .4), (14.5, 14.5, 1.), turn(0, 90), color=accent, glow=1.8,
+                      react="kick", style="neon", solid=False)
+            world.passes.append(("over", spot * [1, 0, 1] + UP * top, top))
+        else:
+            width, foot, crown = 27., spot[1] - 9, spot[1] + 13
+            for k in range(5 if ruins == "ribs" else 2):
+                at = track.at(s + k * 7.)
+                turned = facing(track.tangent(s + k * 7.) * [1, 0, 1])
+                rise = at[1] - spot[1]
+                world.add("arch", at * [1, 0, 1] + UP * ((foot + crown) / 2 + rise), (width, crown - foot, 2.), turned,
+                          color=(main, accent)[k % 2], glow=1.2, react=("beat", "mid")[k % 2], style="neon")
+            world.passes.append(("under", spot, spot[1] + 8.))
+    for s in np.arange(6, track.length - 6, 15 if ruins in ("lanterns", "obelisks") else 26):
+        spot, heading = track.at(s), track.tangent(s)
+        right = unit(np.cross(heading, UP))
+        for side in (-1, 1):
+            at = spot + right * side * 11
+            if distance(at) < 9 or world.clearance(at)[0] < 3:
+                continue
+            floor = float(world.floor(at[0], at[2]))
+            if ruins == "obelisks":
+                tall = rng.uniform(7, 15)
+                world.add("box", at * [1, 0, 1] + UP * (floor + tall / 2 - 1), (1.7, tall, 1.7), turn(rng.uniform(0, 90)),
+                          color=(main, accent)[side > 0], glow=.85, react="kick", style="neon")
+            elif ruins == "rings":
+                world.add("torus", at + UP * 3, (5, 5, .7), facing(heading), color=(main, accent)[side > 0], glow=1.5,
+                          react="melody", style="neon", spin=.6, solid=False)
+            else:
+                world.add("sphere", at * [1, 0, 1] + UP * (floor + 1.8), (1.3,) * 3, color=(main, accent)[side > 0],
+                          glow=2., react="beat", bob=.5, solid=False)
+
+    # Life, in clusters that follow the course so the camera is always among it.
+    placed = 0
+    for _ in range(900):
+        if placed >= 300:
+            break
+        s = rng.random() * track.length
+        spot = track.at(s) + unit(np.cross(track.tangent(s), UP)) * rng.choice((-1, 1)) * (9 + rng.exponential(17))
+        if math.hypot(spot[0], spot[2]) < 58 or distance(spot) < 8:
+            continue
+        ground = land(spot)
+        if level is not None and ground < level - .5:
+            continue
+        spot = spot * [1, 0, 1] + UP * ground
+        tall = rng.uniform(2.5, 7) * (1.9 if rng.random() < .16 else 1.)
+        if distance(spot) < tall * .6 + 6:
+            continue
+        lean = turn(rng.uniform(0, 360), rng.uniform(-11, 11))
+        tint = main + rng.uniform(-.06, .06)
+        placed += 1
+        if flora == "crystals":
+            world.add("crystal", spot + UP * tall * .4, (tall * .27, tall, tall * .27), lean, color=tint, glow=1.3,
+                      react="high", style="glass")
+        elif flora == "fungi":
+            cap = tall * rng.uniform(.6, .95)
+            world.add("cylinder", spot + lean[:, 1] * tall * .4, (tall * .11, tall, tall * .11), lean, color=stone * 1.7)
+            world.add("sphere", spot + lean[:, 1] * tall * .92, (cap, cap * .42, cap), lean, color=tint, glow=.95,
+                      react="mid", pump=.1)
+            world.add("torus", spot + lean[:, 1] * tall * .87, (cap * .92, cap * .92, .16), lean @ turn(0, 90),
+                      color=accent, glow=2.2, react="hat", style="neon", solid=False)
+        elif flora == "forest":
+            world.add("fir", spot + UP * (tall * .95 - .1), (tall * .9, tall * 1.9, tall * .9), lean,
+                      color=(palette(main + .3) * .3 + .08) * dark * rng.uniform(.6, 1.2))
+        else:
+            world.add("cone", spot + UP * tall * .7, (tall * .32, tall * 1.9, tall * .32), lean, color=stone * 1.2, style="rock")
+            world.add("sphere", spot + UP * tall * .7 + lean[:, 1] * tall * .98, (.7,) * 3, color=accent, glow=2.4,
+                      react="high", solid=False)
+    # Shards of land adrift in the sky.
+    if rng.random() < .6:
+        for _ in range(int(rng.integers(7, 14))):
+            angle, away = rng.random() * TAU, rng.uniform(70, extent * .8)
+            size = rng.uniform(7, 19)
+            spot = np.array([away * math.cos(angle), 0., away * math.sin(angle)])
+            high_ = float(track.points[:, 1].max()) + size * 1.4 + rng.uniform(18, 55)
+            world.add("cliff", spot + UP * high_, (size * 2, size * 1.8, size * 2), turn(rng.uniform(0, 360)),
+                      color=stone * 1.2, style="rock")
+            world.add("crystal", spot + UP * (high_ - size * 1.05), (size * .2, size * .8, size * .2), turn(0, 180),
+                      color=accent, glow=1.8, react="mid", style="glass", solid=False)
+
+    # Air
+    sun = np.array([math.cos(phase[0]), {"night": .5, "dusk": .13, "day": .55, "ember": .1, "ice": .32}[mood],
+                    math.sin(phase[0])])
+    top, horizon, light, stars, aurora = {
+        "night": (palette(main) * .035 + .004, palette(accent) * .13 + .02, palette(main + .1) * .3 + .45, 1., .7),
+        "dusk": (palette(main + .05) * .16 + .02, palette(accent) * .5 + [.3, .1, .06], np.array([1., .68, .42]), .4, .2),
+        "day": (palette(main) * .34 + .1, palette(accent) * .2 + .56, np.array([1., .95, .85]), 0., 0.),
+        "ember": (np.array([.05, .012, .02]), palette(accent) * .22 + [.5, .13, .04], np.array([1., .45, .2]), .3, .1),
+        "ice": (palette(main) * .14 + [.03, .09, .18], palette(accent) * .2 + [.3, .42, .52], np.array([.8, .93, 1.]), .3, .6),
+    }[mood]
+    _sky(world, top, horizon, sun, light, stars=stars, aurora=aurora)
+    if rng.random() < .7:
+        angle = phase[0] + rng.uniform(1., 5.2)
+        world.planet = unit([math.cos(angle), rng.uniform(.32, .62), math.sin(angle)])
+    world.fog = dict(color=None, density=float(rng.uniform(.0034, .0058)))
+    world.motes = dict(count=1500, size=float(rng.uniform(.8, 1.4)), hue=accent)
+    world.focus = base + UP * 38
+    world.shots = ("vista", "chase", "ride", "vista", "orbit", "crane", "flyby")
+    return world
+
+
 GENERATORS = {"river-run": river_run, "neon-city": neon_city, "sky-islands": sky_islands,
-              "laser-foundry": laser_foundry}
+              "laser-foundry": laser_foundry, "genesis": genesis}
 
 
 # --- world.json --------------------------------------------------------------------------------------
@@ -1188,7 +1461,7 @@ def build_world(spec, seed=0, folder=None):
         else:
             _keys(water, "water", {"level", "style", "color"})
             world.water = dict(level=_number(water.get("level", 0), "water.level", -1000, 1000),
-                               style=_choice(water.get("style", "water"), "water.style", ("water", "clouds")),
+                               style=_choice(water.get("style", "water"), "water.style", ("water", "clouds", "lava")),
                                color=_color(water.get("color", [.02, .05, .09]), "water.color"))
     parts = spec.get("parts", [])
     if not isinstance(parts, list) or len(parts) > 5000:

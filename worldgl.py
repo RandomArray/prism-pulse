@@ -44,7 +44,7 @@ void main() {
     n.xz = r * n.xz;
     mat3 basis = mat3(ax, ay, az);
     vec3 w = at + basis * p;
-    w.y += bob * sin(time * 1.7 + phase * TAU);
+    w.y += bob * sin(time * 1.7 + phase * TAU) + 1.1*quake(at,9.);
     v_world = w;
     v_normal = basis * n;
     v_local = position * half_size;
@@ -62,9 +62,9 @@ TERRAIN_VERTEX = COMMON + """
 in vec3 position, normal;
 out vec3 v_world, v_normal;
 void main() {
-    v_world = position;
+    v_world = position + vec3(0.,1.1*quake(position,9.),0.);
     v_normal = normal;
-    gl_Position = vp * vec4(position, 1.);
+    gl_Position = vp * vec4(v_world, 1.);
 }
 """
 TERRAIN_FRAGMENT = COMMON + shader("terrain_fragment.glsl")
@@ -425,7 +425,7 @@ class WorldVisual:
         note = frame.melody_confidence*.5 + frame.melody*.5
         responses = (*frame.bands, frame.pulse, *drums, note)
         self._uniforms(dict(
-            drums=drums, note=max(0., note),
+            drums=drums, note=max(0., note), powers=frame.powers, power_age=frame.power_age,
             gesture=(frame.sway*2.*frame.knobs[1], frame.motif, frame.melody),
             planet=tuple(world.planet), lead=tuple(view.lead), sun=tuple(sky["sun"]),
             sun_color=tuple(sky["sun_color"]), sky_top=tuple(sky["top"]), sky_horizon=tuple(horizon),
@@ -435,7 +435,7 @@ class WorldVisual:
             height=float(height), mote_hue=world.motes["hue"], noise_map=2, reflection_map=3,
             shadow_map=4, light_vp=self.light_vp, accent=tuple(palette(world.hues[1])),
             build=0. if frame.gentle or frame.phrase_confidence < .35 else max(0., (frame.phrase_phase-.7)/.3),
-            clouds=int(bool(world.water and world.water["style"] == "clouds")),
+            clouds=("water", "clouds", "lava").index(world.water["style"]) if world.water else 0,
             beat_phase=frame.phase if frame.bpm and not frame.gentle else frame.time * .5,
         ))
         target.use()
@@ -487,7 +487,7 @@ class WorldVisual:
             ctx.disable(gl.PROGRAM_POINT_SIZE)
         ctx.blend_func = gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA
         ctx.disable(gl.BLEND | gl.DEPTH_TEST)
-        self.status = self._status(view, control)
+        self.status = (f"{world.title}  " if world.named else "") + self._status(view, control)
 
     @staticmethod
     def _status(view, control):

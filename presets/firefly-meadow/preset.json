@@ -1,0 +1,10 @@
+{
+  "api": 1,
+  "id": "firefly-meadow",
+  "title": "Firefly Meadow / 3D",
+  "kind": "python",
+  "knobs": ["Wind", "Growth", "Hue", "Moonlight"],
+  "abilities": ["Gale", "Firefly Swarm", "Full Bloom"],
+  "bloom": true,
+  "trails": false
+}

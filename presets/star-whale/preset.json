@@ -1,0 +1,10 @@
+{
+  "api": 1,
+  "id": "star-whale",
+  "title": "Star Whale / 3D",
+  "kind": "python",
+  "knobs": ["Swim", "Stars", "Hue", "Radiance"],
+  "abilities": ["Whalesong", "Breach", "Constellation"],
+  "bloom": true,
+  "trails": false
+}

@@ -1,0 +1,10 @@
+{
+  "api": 1,
+  "id": "mandala-engine",
+  "title": "Mandala Engine",
+  "kind": "shader",
+  "knobs": ["Petals", "Ink", "Hue", "Depth"],
+  "abilities": ["Unfold", "Flower of Life", "Zoom Rush"],
+  "bloom": true,
+  "trails": false
+}

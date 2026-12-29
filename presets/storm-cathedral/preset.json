@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "storm-cathedral",
+  "title": "Storm Cathedral / 3D",
+  "kind": "shader",
+  "knobs": ["Speed", "Density", "Hue", "Charge"],
+  "abilities": ["Lightning", "Cyclone", "Golden Hour"],
+  "scale": 0.46,
+  "bloom": true,
+  "trails": false
+}

@@ -2,9 +2,10 @@
   "api": 1,
   "id": "event-horizon",
   "title": "Event Horizon / 3D",
-  "kind": "shader",
+  "kind": "python",
   "trails": false,
   "bloom": true,
-  "knobs": ["Orbit", "Disk Size", "Hue", "Lensing"],
-  "scale": 0.64
+  "knobs": ["Fall Speed", "Disk Size", "Hue", "Lensing"],
+  "abilities": ["Polar Jets", "Star Feast", "Plunge"],
+  "scale": 0.6
 }

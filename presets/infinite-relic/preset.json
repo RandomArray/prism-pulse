@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "infinite-relic",
+  "title": "Infinite Relic / 3D",
+  "kind": "shader",
+  "knobs": ["Speed", "Geometry", "Hue", "Ember"],
+  "abilities": ["Ignite", "Metamorph", "Hyperspace"],
+  "scale": 0.6,
+  "bloom": true,
+  "trails": false
+}

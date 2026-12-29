@@ -43,9 +43,26 @@ FLIGHT = (
     ("Esc", "Return to the track"),
 )
 
+ABILITIES = (
+    ("5 / 6 / 7", "Fire a scene ability. Hold to sustain"),
+    ("Y", "Toggle automatic abilities"),
+    ("J", "Fuse in the cue or a random scene"),
+    ("K", "Cycle fusion styles"),
+    ("N", "Toggle wild mode"),
+)
+RACK = (
+    ("X", "Cycle lenses (Shift goes back)"),
+    ("Z", "Cycle looks (Shift goes back)"),
+    ("Up / Down", "Adjust the lens amount"),
+    ("Backspace", "Clear lens, look, fusion and wild"),
+    ("U", "Save this moment"),
+    ("I", "Recall the next saved moment"),
+    ("F12", "Save a picture to captures"),
+)
+
 
 def help_panel():
-    panel = pg.Surface((1540, 946), pg.SRCALPHA)
+    panel = pg.Surface((2260, 946), pg.SRCALPHA)
     pg.draw.rect(panel, (7, 11, 24, 242), panel.get_rect(), border_radius=32)
     pg.draw.rect(panel, "#394355", panel.get_rect(), 2, border_radius=32)
     title = pg.font.Font(None, 57)
@@ -54,14 +71,17 @@ def help_panel():
     key = pg.font.Font(None, 30)
     panel.blit(title.render("Keyboard controls", True, "#f4f8ff"), (50, 32))
     hint = body.render("?   Show or hide      Esc   Close help", True, "#b7c5dd")
-    panel.blit(hint, (1490 - hint.get_width(), 42))
-    pg.draw.line(panel, "#303c53", (50, 98), (1490, 98), 2)
+    panel.blit(hint, (2210 - hint.get_width(), 42))
+    pg.draw.line(panel, "#303c53", (50, 98), (2210, 98), 2)
     pg.draw.line(panel, "#303c53", (770, 126), (770, 902), 2)
+    pg.draw.line(panel, "#303c53", (1494, 126), (1494, 902), 2)
     for x, y, color, label, items in (
         (50, 125, "#66ede3", "SCENES & TRANSITIONS", MIX),
         (50, 530, "#ffb586", "OUTPUT & MACROS", OUTPUT),
         (814, 125, "#83caff", "WORLD CAMERA", CAMERA),
         (814, 530, "#d6a3ff", "FREE FLIGHT", FLIGHT),
+        (1538, 125, "#ffe27a", "ABILITIES & FUSION", ABILITIES),
+        (1538, 530, "#ff9ecf", "LENSES, LOOKS & MOMENTS", RACK),
     ):
         panel.blit(heading.render(label, True, color), (x, y))
         for i, (keys, action) in enumerate(items):

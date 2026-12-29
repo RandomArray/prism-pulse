@@ -9,6 +9,7 @@
     "Hue",
     "Glow"
   ],
+  "abilities": ["Quake", "Skyfire", "Hyperdrive"],
   "trails": false,
   "bloom": true
 }

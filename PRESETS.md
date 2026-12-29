@@ -32,13 +32,17 @@ my-packs\
   "title": "My Visual",
   "kind": "shader",
   "knobs": ["Radius", "Focus", "Hue", "Echo"],
+  "abilities": ["Flare", "Shatter", "Rush"],
   "trails": true,
   "scale": 1
 }
 ```
 
 IDs must be unique lowercase identifiers starting with a letter. `knobs` is
-optional; if supplied it contains four display labels. `trails` is optional
+optional; if supplied it contains four display labels. `abilities` is also
+optional: three labels of up to 20 characters for the actions on keys 5, 6 and 7.
+Declare it only if your preset reads `powers` or `power_age`. Without it, the
+host supplies Shockwave, Starburst and Time Surge. `trails` is optional
 and defaults to `true`. Set it to `false` when your preset draws its own trails
 through `history`. The optional `bloom` flag defaults to the value of `trails`.
 Set `"bloom": true` for a glow around highlights even with trails off. The
@@ -83,8 +87,8 @@ Compiler errors report line numbers in your own file. Examples:
   slice through a 4D fractal.
 - [Wormhole](presets/wormhole/visual.frag): a curved tunnel with beat-locked
   rings and a phrase build-up; a good template for raymarched flights.
-- [Event Horizon](presets/event-horizon/visual.frag): bending rays step by step
-  for gravitational lensing.
+- [Mandala Engine](presets/mandala-engine/visual.frag): an endless zoom whose
+  three abilities reshape the drawing.
 - [Kaleido Cathedral](presets/kaleido-cathedral/visual.frag),
   [Cube Void](presets/cube-void/visual.frag), and
   [Gyroid Cavern](presets/gyroid-cavern/visual.frag): fractal folding, domain
@@ -98,6 +102,15 @@ float build = smoothstep(.6, 1., phrase_phase) * smoothstep(.25, .45, phrase_con
 
 It rises over the last part of each predicted phrase and drops back to zero on
 the downbeat when auto mode switches presets.
+
+An ability is two uniforms. `powers.x` rises to 1 while the first ability plays
+and eases back to 0. `power_age.x` counts the seconds since it was triggered,
+which suits a wave that keeps travelling (it is 1000 at rest):
+
+```glsl
+float wave = exp(-40. * abs(length(p) - .8 * power_age.x)) * exp(-power_age.x);
+color += wave + .5 * powers.y;
+```
 
 ## Full-control path: Python and ModernGL
 
@@ -142,11 +155,19 @@ Python presets can `import kit` for common building blocks:
 | `kit.load_obj(path, normalize=True)` | `(N, 6)` float32 triangles (xyz + normal) from a Wavefront OBJ; polygons are triangulated, missing normals are computed, and the model is scaled into a unit box |
 | `kit.box()` | A unit cube as `(36, 6)` float32 triangles |
 | `kit.text_texture(ctx, text, size, color)` | An RGBA texture of rendered text; release it when done |
+| `kit.Resources(ctx)` | An owner for GL objects: `program(vertex, fragment)`, `screen(fragment)` for a full-screen pass, `surface(size)` for a floating-point off-screen image, `keep(resource)` and one `release()` for all of them |
+| `kit.FRAME_GLSL` | A fragment shader header that declares the frame uniforms below |
+| `kit.set_frame(program, frame, **extra)` | Sets the frame uniforms the program uses, plus your own |
+| `kit.set_uniforms(program, **values)` | Sets uniforms by name and skips any the compiler removed |
 | `kit.perspective(fov, aspect, near, far)`, `kit.look_at(eye, target)` | 4x4 NumPy camera matrices |
 | `kit.gl_matrix(m)` | Bytes for `program["name"].write(...)` |
 | `kit.rotation_nd(n, {(a, b): radians})` | An N-D rotation composed from rotations in coordinate planes, e.g. `(0, 3)` for XW |
 | `kit.hypercube(n)` | Vertices and edge pairs of an N-dimensional cube |
 | `kit.project_down(points, distance)` | Perspective projection from N-D down to 3D, one axis at a time |
+
+[Event Horizon](presets/event-horizon/visual.py) uses these helpers to bend light
+rays step by step, and [Ink Nebula](presets/ink-nebula/visual.py) uses them for a
+multi-pass fluid simulation.
 
 With `rotation_nd`, `hypercube` and `project_down` you can tumble 5D or 6D
 objects on the CPU and upload the projected lines every frame.
@@ -178,6 +199,8 @@ so a large preset can cause a hitch during a take; keep setup lightweight.
 | `pulse`, `transient` | `pulse`, `transient` | Decaying envelopes, 0-1; zero in Gentle mode |
 | `seed` | `seed` | Stable 0-1 variation per take; preserved on hot reload |
 | `knobs` | `knobs` | Four live macros, each 0-1, initially .5; persist across takes |
+| `powers.xyz` | `powers[0..2]` | Level of each ability, 0-1 |
+| `power_age.xyz` | `power_age[0..2]` | Seconds since each ability was triggered; 1000 at rest |
 | `gentle` | `gentle` | Suppress your own strobes and feedback when true |
 | - | `show_titles` | Always false for compatibility. The optional HUD handles titles and BPM. |
 
@@ -209,7 +232,7 @@ Create a starter track with the following command.
 The manifest uses `"kind": "world"` with a `world.json` entry point.
 Use [Gateway Run](presets/gateway-run/world.json) for a hand-built example.
 Start with a generated course by putting one of `laser-foundry`, `neon-city`,
-`river-run` or `sky-islands` in `generator`. Add parts and labels, or override
+`river-run`, `sky-islands` or `genesis` in `generator`. Add parts and labels, or override
 the camera track, sky, fog, water, terrain and shots. Omit `seed` to reroll a
 generated course on each take.
 
@@ -222,6 +245,11 @@ generated course on each take.
 }
 ```
 
+- Shots are ride, chase, orbit, flyby, crane and vista. Vista looks past the
+  track toward the world's landmark, or its center if it has none.
+- `water.style` is water, clouds or lava.
+- For the built-in world abilities, add
+  `"abilities": ["Quake", "Skyfire", "Hyperdrive"]` to the manifest.
 - A track takes `points` as [x, y, z] triples with Y up and `speed` in world
   units per beat. The director follows the spline and cuts on bars and phrases.
 - A part uses `at` and full `size` in world units. A beam takes `from`, `to`

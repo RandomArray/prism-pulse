@@ -1,0 +1,10 @@
+{
+  "api": 1,
+  "id": "ink-nebula",
+  "title": "Ink Nebula",
+  "kind": "python",
+  "knobs": ["Force", "Turbulence", "Hue", "Density"],
+  "abilities": ["Detonate", "Maelstrom", "Ink Rain"],
+  "bloom": true,
+  "trails": false
+}

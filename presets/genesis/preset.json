@@ -1,0 +1,10 @@
+{
+  "api": 1,
+  "id": "genesis",
+  "title": "Genesis / World",
+  "kind": "world",
+  "knobs": ["Speed", "Swing", "Hue", "Glow"],
+  "abilities": ["Quake", "Skyfire", "Hyperdrive"],
+  "trails": false,
+  "bloom": true
+}

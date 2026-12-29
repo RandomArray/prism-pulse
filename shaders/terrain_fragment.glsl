@@ -76,5 +76,5 @@ void main() {
         c = base * (.3 + max(0.,dot(n,sun)) * sun_color * .6 * shadow(v_world,n));
         c += neon * line * (.25 + 1.4 * levels.x + 2. * wave) * glow_gain;
     }
-    color = vec4(fogged(c + lightPool(v_world,n), v_world), 1.);
+    color = vec4(fogged(c + lightPool(v_world,n) + quakeLight(v_world), v_world), 1.);
 }
