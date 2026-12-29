@@ -210,11 +210,30 @@ vec3 smoothEdges(sampler2D image, vec2 p) {
     return l < lo || l > hi ? close : far;
 }
 """
+# Enlarges a scene that was drawn small. A sharper filter keeps fine detail, and stays inside the range
+# of the pixels around it so that bright edges get no halo.
 UPSCALE = GLSL + SMOOTH + """
 in vec2 uv;
 uniform sampler2D image;
 out vec4 color;
-void main() { color = vec4(smoothEdges(image,uv),1.); }
+vec3 press(vec3 c) { return c/(1.+max(c.r,max(c.g,c.b))); }
+void main() {
+    vec2 size = vec2(textureSize(image,0)), px = 1./size, at = uv*size, mid = floor(at-.5)+.5, f = at-mid;
+    vec3 c = press(smoothEdges(image,uv));
+    // Catmull-Rom weights, in five bilinear reads.
+    vec2 w0 = f*(-.5+f*(1.-.5*f)), w1 = 1.+f*f*(1.5*f-2.5), w2 = f*(.5+f*(2.-1.5*f)), w3 = f*f*(.5*f-.5), w12 = w1+w2;
+    vec2 a = (mid-1.)*px, b = (mid+w2/w12)*px, d = (mid+2.)*px;
+    vec3 n = press(max(texture(image,vec2(b.x,a.y)).rgb,0.)), s = press(max(texture(image,vec2(b.x,d.y)).rgb,0.));
+    vec3 w = press(max(texture(image,vec2(a.x,b.y)).rgb,0.)), e = press(max(texture(image,vec2(d.x,b.y)).rgb,0.)), m = press(max(texture(image,b).rgb,0.));
+    float kn = w12.x*w0.y, ks = w12.x*w3.y, kw = w0.x*w12.y, ke = w3.x*w12.y, km = w12.x*w12.y;
+    vec3 sharp = (n*kn+s*ks+w*kw+e*ke+m*km)/(kn+ks+kw+ke+km);
+    vec3 lo = min(m,min(min(n,s),min(w,e))), hi = max(m,max(max(n,s),max(w,e)));
+    // Hard edges keep the smoothed colour. Gentle texture gets its contrast back.
+    float range = dot(hi-lo,vec3(.3,.59,.11));
+    vec3 detail = sharp+(sharp-.25*(n+s+w+e))*.9*smoothstep(.004,.02,range);
+    c = clamp(mix(detail,c,smoothstep(.03,.09,range)),lo,hi);
+    color = vec4(c/max(1.-max(c.r,max(c.g,c.b)),1e-3),1.);
+}
 """
 FEEDBACK = GLSL + SMOOTH + """
 in vec2 uv;
