@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "supercell",
+  "title": "Supercell / Storm",
+  "kind": "python",
+  "knobs": ["Spin", "Mass", "Hue", "Sunlight"],
+  "abilities": ["Tornado", "Sky Lightning", "Golden Hour"],
+  "scale": 0.6,
+  "bloom": true,
+  "trails": false
+}

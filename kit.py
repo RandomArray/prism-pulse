@@ -416,3 +416,17 @@ def project_down(points, distance=3.):
     while points.shape[1] > 3:
         points = points[:, :-1] / (distance - points[:, -1:])
     return points
+
+
+def noise_volume(gl, size=64, seed=3):
+    """Smooth 3D noise that wraps in every direction, so one texture lookup replaces dozens of hashes."""
+    wave = np.fft.fftfreq(size) * size
+    x, y, z = np.meshgrid(wave, wave, wave, indexing="ij")
+    far = np.sqrt(x * x + y * y + z * z)
+    # Soft lumps of many sizes. A narrow band of sizes would look like fingerprints.
+    keep = np.exp(-(far / 9.) ** 2) * (far > 1.5)
+    noise = np.fft.ifftn(np.fft.fftn(np.random.default_rng(seed).normal(size=(size,) * 3)) * keep).real
+    noise = (np.clip(.5 + .2 * noise / noise.std(), 0, 1) * 255).astype("u1")
+    texture = gl.keep(gl.ctx.texture3d((size,) * 3, 1, noise.tobytes()))
+    texture.repeat_x = texture.repeat_y = texture.repeat_z = True
+    return texture

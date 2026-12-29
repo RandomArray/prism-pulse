@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "first-contact",
+  "title": "First Contact / Mothership",
+  "kind": "python",
+  "knobs": ["Drift", "Clouds", "Hue", "Lights"],
+  "abilities": ["Light Speech", "Open the Gate", "Scout Ships"],
+  "scale": 0.5,
+  "bloom": true,
+  "trails": false
+}

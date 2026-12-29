@@ -146,7 +146,9 @@ class SteadyCameraTests(unittest.TestCase):
                      "cylinder-world", "lighthouse-storm", "singing-sand", "bubble-universe",
                      "tesseract-library", "living-sun", "rose-window", "world-tree",
                      "ringed-giant", "volcano-night", "balloon-dawn", "ice-crystal",
-                     "barrel-wave", "crystal-cave", "star-pillars", "record-groove", "kelp-forest"):
+                     "barrel-wave", "crystal-cave", "star-pillars", "record-groove", "kelp-forest",
+                     "blue-planet", "thousand-gates", "brilliant-cut", "hopf-fibration", "supercell",
+                     "battlecruiser", "battle-moon", "trench-run", "first-contact", "night-visit", "the-visitors"):
             with self.subTest(preset=name):
                 self.check(load_visual(name))
 
@@ -254,6 +256,54 @@ class GeometryTests(unittest.TestCase):
             self.assertLess(np.abs(np.diff(scene.cut, append=scene.cut[0])).max(), 1.05 * steepest)
             deep.append(np.abs(scene.cut).max())
         self.assertGreater(deep[1], 2 * deep[0])
+
+    def test_every_facet_shapes_a_closed_diamond(self):
+        planes = load_visual("brilliant-cut").PLANES
+        normals, far = planes[:, :3], planes[:, 3]
+        self.assertEqual(len(planes), 73)
+        np.testing.assert_allclose(np.linalg.norm(normals, axis=1), 1.)
+        # Cut the stone at many points, from the middle outward. Every facet gets some of them.
+        rng = np.random.default_rng(1)
+        rays = rng.normal(size=(40000, 3))
+        rays /= np.linalg.norm(rays, axis=1)[:, None]
+        slope = rays @ normals.T
+        reach = np.where(slope > 1e-9, far / np.maximum(slope, 1e-9), np.inf)
+        self.assertLess(reach.min(axis=1).max(), 1.05)
+        self.assertEqual(set(reach.argmin(axis=1)), set(range(len(planes))))
+
+    def test_the_hopf_circles_fill_their_buffer_and_turn_rigidly(self):
+        module = load_visual("hopf-fibration")
+        self.assertEqual(module.seats().shape, (module.FIBERS, 3))
+        turn = module.turn4(.7, -1.9, 3.1)
+        np.testing.assert_allclose(turn @ turn.T, np.eye(4), atol=1e-12)
+        self.assertAlmostEqual(np.linalg.det(turn), 1.)
+
+    def test_cameras_keep_clear_of_gates_ground_and_sky(self):
+        for name, clear in (("thousand-gates", lambda s, eye: abs(eye[0] - s.path(s.s)[0]) < .8 and .6 < eye[1] - s.path(s.s)[1] < 1.6),
+                            ("blue-planet", lambda s, eye: 1.07 < np.linalg.norm(eye) < 1.25),
+                            ("supercell", lambda s, eye: eye[1] > .2 and np.hypot(eye[0], eye[2]) > 5.5),
+                            ("battlecruiser", lambda s, eye: (np.abs(eye) > (2.3, 2.3, 6.8)).any()),
+                            ("battle-moon", lambda s, eye: np.linalg.norm(eye) > 1.7),
+                            ("trench-run", lambda s, eye: abs(eye[0]) < .5 and -1.1 < eye[1] < -.4),
+                            ("first-contact", lambda s, eye: eye[1] > .4 and np.hypot(eye[0] + 4.6, eye[2] + 3) > 3),
+                            ("night-visit", lambda s, eye: eye[1] > 1.2 and np.hypot(eye[0], eye[2]) > 4),
+                            ("the-visitors", lambda s, eye: eye[1] > .8 and np.hypot(abs(eye[0]) - 2.3, eye[2] - 2.2) > 1)):
+            with self.subTest(preset=name):
+                module = load_visual(name)
+                with mock.patch.object(module.kit, "Resources"):
+                    scene = module.create(mock.MagicMock(), None)
+                for s in np.linspace(0, 2000, 1500):
+                    scene.s = scene.age = s
+                    self.assertTrue(clear(scene, scene.camera()[0]))
+
+    def test_the_noise_volume_wraps_without_a_seam(self):
+        gl = mock.MagicMock()
+        load_visual("supercell").kit.noise_volume(gl, 32)
+        noise = np.frombuffer(gl.ctx.texture3d.call_args[0][2], "u1").reshape((32,) * 3).astype(int)
+        for axis in range(3):
+            inside = np.abs(np.diff(noise, axis=axis)).max()
+            seam = np.abs(noise.take(0, axis) - noise.take(-1, axis)).max()
+            self.assertLessEqual(seam, inside)
 
     def test_every_snowflake_fits_the_lens(self):
         module = load_visual("ice-crystal")
@@ -411,7 +461,7 @@ class SceneAbilityTests(unittest.TestCase):
         catalog = discover([])
         self.assertIsNone(catalog["wormhole"].abilities)
         declared = [p for p in catalog.values() if p.abilities and p.kind != "world"]
-        self.assertGreaterEqual(len(declared), 42)
+        self.assertGreaterEqual(len(declared), 53)
         for preset in declared:
             code = preset.path.read_text(encoding="utf-8")
             for index, axis in enumerate("xyz"):

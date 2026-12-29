@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "battlecruiser",
+  "title": "Battlecruiser / Flagship",
+  "kind": "python",
+  "knobs": ["Glide", "Detail", "Hue", "Engines"],
+  "abilities": ["Main Battery", "Shields", "Jump"],
+  "scale": 0.55,
+  "bloom": true,
+  "trails": false
+}

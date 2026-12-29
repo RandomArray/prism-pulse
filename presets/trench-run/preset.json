@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "trench-run",
+  "title": "Trench Run / Station",
+  "kind": "python",
+  "knobs": ["Speed", "Detail", "Hue", "Lights"],
+  "abilities": ["Turbolasers", "Wingmen", "Afterburner"],
+  "scale": 0.55,
+  "bloom": true,
+  "trails": false
+}

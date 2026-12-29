@@ -162,6 +162,7 @@ Python presets can `import kit` for common building blocks:
 | `kit.Listener(resources)` | Turns music into slow light. Call `hear(frame)` once per frame for the time step, then `listen(frame, target, audio)` for uniforms to pass to your program |
 | `kit.LISTEN_GLSL` | Paste after `FRAME_GLSL` to use what the listener hears: `tone(x)` for the smoothed spectrum, `mood` for eased bass, highs and melody, and `echo(distance, speed, sharpness)` for soft waves launched by kicks |
 | `kit.approach(value, target, step, seconds)` | Eases a value toward a target at any frame rate |
+| `kit.noise_volume(resources)` | A 3D texture of smooth noise that repeats without seams, for clouds and terrain. One lookup replaces dozens of hashes |
 | `kit.view_basis(eye, target, up)` | Eye, right, up and forward for a ray-marched camera |
 | `kit.FRAME_GLSL` | A fragment shader header that declares the frame uniforms below |
 | `kit.set_frame(program, frame, **extra)` | Sets the frame uniforms the program uses, plus your own |

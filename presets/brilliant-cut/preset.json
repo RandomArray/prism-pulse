@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "brilliant-cut",
+  "title": "Brilliant Cut / Diamond",
+  "kind": "python",
+  "knobs": ["Turn", "Dispersion", "Hue", "Light"],
+  "abilities": ["Prism Burst", "Ruby Heart", "Diamond Rain"],
+  "scale": 0.7,
+  "bloom": true,
+  "trails": false
+}

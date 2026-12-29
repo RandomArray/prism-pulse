@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "blue-planet",
+  "title": "Blue Planet / Orbit",
+  "kind": "python",
+  "knobs": ["Speed", "Clouds", "Hue", "Sunlight"],
+  "abilities": ["Aurora Storm", "Meteor Shower", "City Pulse"],
+  "scale": 0.75,
+  "bloom": true,
+  "trails": false
+}
