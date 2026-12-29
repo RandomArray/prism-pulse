@@ -150,7 +150,8 @@ class SteadyCameraTests(unittest.TestCase):
                      "blue-planet", "thousand-gates", "brilliant-cut", "hopf-fibration", "supercell",
                      "battlecruiser", "battle-moon", "trench-run", "first-contact", "night-visit", "the-visitors",
                      "cloud-dragon", "sunken-city", "total-eclipse", "sphere-cathedral", "ascent",
-                     "ghost-ship", "magnetar", "fractal-citadel", "night-train", "colossi"):
+                     "ghost-ship", "magnetar", "fractal-citadel", "night-train", "colossi",
+                     "world-turtle", "phoenix", "orrery", "dyson-swarm", "electron-clouds"):
             with self.subTest(preset=name):
                 self.check(load_visual(name))
 
@@ -298,7 +299,12 @@ class GeometryTests(unittest.TestCase):
                             ("magnetar", lambda s, eye: np.linalg.norm(eye) > 5.5),
                             ("fractal-citadel", lambda s, eye: np.hypot(eye[0], eye[2]) > 4),
                             ("night-train", lambda s, eye: eye[1] > 0 and eye[2] > 1.5),
-                            ("colossi", lambda s, eye: eye[1] > .7 and eye[2] > 6)):
+                            ("colossi", lambda s, eye: eye[1] > .7 and eye[2] > 6),
+                            ("world-turtle", lambda s, eye: np.linalg.norm(eye) > 5.5),
+                            ("phoenix", lambda s, eye: np.linalg.norm(eye) > 3.8),
+                            ("orrery", lambda s, eye: eye[1] > 1.7 and 4.4 < np.hypot(eye[0], eye[2]) < 6.4),
+                            ("dyson-swarm", lambda s, eye: np.linalg.norm(eye) > 5.4),
+                            ("electron-clouds", lambda s, eye: np.linalg.norm(eye) > 6)):
             with self.subTest(preset=name):
                 module = load_visual(name)
                 with mock.patch.object(module.kit, "Resources"):
@@ -467,12 +473,34 @@ class FleetTests(unittest.TestCase):
             scenery.build_world({"generator": "sky-islands", "craft": "bicycle"}, 1)
 
 
+class DragonTests(unittest.TestCase):
+    def test_legs_paddle_and_the_head_looks_around_smoothly(self):
+        scene = load_visual("cloud-dragon").CloudDragon
+        dragon = scene.__new__(scene)
+        dragon.flame, poses, step = 0., [], 1 / 60
+        for i in range(60 * 40):
+            dragon.age, dragon.stride = i * step, i * step * 1.8
+            poses.append(dragon.pose())
+        for name in ("face_at", "face_u", "hip", "knee", "foot"):
+            path = np.array([pose[name] for pose in poses])
+            self.assertTrue(np.isfinite(path).all())
+            self.assertLess(np.linalg.norm(np.diff(path, axis=0), axis=-1).max() / step, 3.5, name)
+        hip, knee, foot = (np.array([pose[name] for pose in poses]) for name in ("hip", "knee", "foot"))
+        # Bones keep their length, and every foot swings well back and forth.
+        np.testing.assert_allclose(np.linalg.norm(knee - hip, axis=-1), .46, atol=1e-3)
+        np.testing.assert_allclose(np.linalg.norm(foot - knee, axis=-1), .52, atol=1e-3)
+        self.assertGreater(np.ptp((foot - hip)[..., 0], axis=0).min(), .5)
+        gaze = np.array([pose["face_u"] for pose in poses])
+        self.assertGreater(np.ptp(gaze[:, 2]), .9)
+        self.assertGreater(np.ptp(gaze[:, 1]), .6)
+
+
 class SceneAbilityTests(unittest.TestCase):
     def test_declared_abilities_are_used_by_the_scene(self):
         catalog = discover([])
         self.assertIsNone(catalog["wormhole"].abilities)
         declared = [p for p in catalog.values() if p.abilities and p.kind != "world"]
-        self.assertGreaterEqual(len(declared), 63)
+        self.assertGreaterEqual(len(declared), 68)
         for preset in declared:
             code = preset.path.read_text(encoding="utf-8")
             for index, axis in enumerate("xyz"):

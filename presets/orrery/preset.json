@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "orrery",
+  "title": "Orrery / Observatory",
+  "kind": "python",
+  "knobs": ["Clockwork", "Dust", "Hue", "Lamp"],
+  "abilities": ["Alignment", "Open Dome", "Comet"],
+  "scale": 0.33,
+  "bloom": true,
+  "trails": false
+}

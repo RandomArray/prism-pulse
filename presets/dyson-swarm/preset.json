@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "dyson-swarm",
+  "title": "Dyson Swarm / Megastructure",
+  "kind": "python",
+  "knobs": ["Orbit", "Haze", "Hue", "Starlight"],
+  "abilities": ["Full Harvest", "Open Shell", "Solar Storm"],
+  "scale": 0.44,
+  "bloom": true,
+  "trails": false
+}

@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "phoenix",
+  "title": "Phoenix / Firebird",
+  "kind": "python",
+  "knobs": ["Flight", "Flame", "Hue", "Glow"],
+  "abilities": ["Rebirth", "Blue Flame", "Ember Storm"],
+  "scale": 0.5,
+  "bloom": true,
+  "trails": false
+}

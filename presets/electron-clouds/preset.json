@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "electron-clouds",
+  "title": "Electron Clouds / Quantum",
+  "kind": "python",
+  "knobs": ["Drift", "Density", "Hue", "Glow"],
+  "abilities": ["Superposition", "Measure", "Excite"],
+  "scale": 0.42,
+  "bloom": true,
+  "trails": false
+}
