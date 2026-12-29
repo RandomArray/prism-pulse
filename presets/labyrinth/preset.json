@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "labyrinth",
+  "title": "Labyrinth / 3D",
+  "kind": "python",
+  "knobs": ["Pace", "Wall Height", "Hue", "Rune Light"],
+  "abilities": ["Walls Fall", "Ascend", "Golden Thread"],
+  "scale": 0.7,
+  "bloom": true,
+  "trails": false
+}

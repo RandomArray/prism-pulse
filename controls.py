@@ -49,6 +49,7 @@ ABILITIES = (
     ("J", "Fuse in the cue or a random scene"),
     ("K", "Cycle fusion styles"),
     ("N", "Toggle wild mode"),
+    ("L", "Change the aircraft (worlds)"),
 )
 RACK = (
     ("X", "Cycle lenses (Shift goes back)"),

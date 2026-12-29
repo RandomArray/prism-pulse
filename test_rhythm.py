@@ -191,14 +191,14 @@ class PerformanceTests(unittest.TestCase):
         self.assertLess(abs(gentle.sway), .01)
         self.assertEqual((gentle.kick, gentle.hat), (0., 0.))
 
-    def test_camera_does_not_zoom_or_lunge_on_beat(self):
+    def test_camera_does_not_zoom_lunge_or_lean_on_beat(self):
         world = build_world({})
         control = CameraControl(director=False)
         a = CameraRig(world).update(replace(self.frame, pulse=0.), control)
         b = CameraRig(world).update(replace(self.frame, sway=.8, phrase_phase=.99, phrase_confidence=.8), control)
         self.assertEqual(a.fov, b.fov)
         np.testing.assert_allclose(a.eye, b.eye)
-        self.assertGreater(np.linalg.norm(a.up-b.up), .01)
+        np.testing.assert_allclose(a.up, b.up)
 
     def test_mix_choices_and_duration(self):
         cat = discover([])

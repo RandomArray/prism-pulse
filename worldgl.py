@@ -11,8 +11,9 @@ import moderngl as gl
 import numpy as np
 
 import kit
+from fleetgl import Squadron
 from presets import CameraControl
-from scenery import ROW, CameraRig, facing, load_world, palette, unit
+from scenery import CameraRig, load_world, palette, unit
 
 
 def shader(name):
@@ -143,7 +144,6 @@ MESHES = {"box": kit.box, "cylinder": kit.cylinder, "sphere": kit.sphere, "cone"
           "torus": kit.torus, "arch": kit.arch, "cliff": kit.cliff, "fir": kit.fir, "crystal": kit.crystal}
 LAYOUT = ("3f 3f 3f 3f 3f 3f 1f 1f 1f 1f 1f 1f 1f /i",
           "at", "half_size", "ax", "ay", "az", "tint", "glow", "react", "style", "spin", "bob", "phase", "pump")
-TRAIL = 36
 
 
 def heightfield_mesh(terrain):
@@ -189,10 +189,10 @@ class WorldVisual:
         self.world = self.rig = None
         self.built = None
         self.status = None
-        self.trail_buffer = ctx.buffer(reserve=(TRAIL*2 + 5) * ROW * 4, dynamic=True)
-        self.trail_vao = ctx.vertex_array(self.programs["part"], [(self._mesh("crystal"), "3f 3f", "position", "normal"),
-                                                                  (self.trail_buffer, *LAYOUT)])
+        self.squadron = None
         try:
+            self.squadron = Squadron(ctx, COMMON, shader)
+            self.programs.update(craft=self.squadron.body, ribbon=self.squadron.ribbon)
             self.rebuild(self.seed_key(seed))
         except BaseException:
             self.release()
@@ -267,6 +267,7 @@ class WorldVisual:
             self.motes = ctx.vertex_array(self.programs["mote"], [(buffer, "4f", "seed")])
             self.scene += [self.motes, buffer]
         self.world, self.rig, self.built = world, CameraRig(world, seed), seed
+        self.squadron.reset(world, seed)
 
         self.plane = None
         if world.water and world.water["style"] == "water":
@@ -324,51 +325,6 @@ class WorldVisual:
                     else:
                         program[name] = value
 
-    def _trail(self, view, speed_sign, gentle):
-        """Bank a swept-wing skimmer with two tapered plasma jets along the actual spline."""
-        rig, track = self.rig, self.world.track
-        rows = np.zeros((5 if gentle else 5 + 2*TRAIL, ROW), "f4")
-        hue = self.world.hues[1]
-        axis = facing(view.heading * speed_sign)
-        bank = rig.bank
-        right = axis[:, 0]*math.cos(bank) + axis[:, 1]*math.sin(bank)
-        up = np.cross(axis[:, 2], right)
-        body = np.column_stack((right, axis[:, 2], up))
-        rows[0, :3], rows[0, 3:6] = view.lead, (.26, 1.04, .19)
-        rows[0, 6:15] = body.T.reshape(-1)
-        rows[:5, 15:18], rows[:5, 19], rows[:5, 20] = (.26,.39,.62), -1, 4
-        rows[:3, 18] = .33
-        if not gentle:
-            t = np.linspace(0., 1., TRAIL + 1)
-            path = track.at(rig.s - speed_sign*(.62 + t*5.9))
-        for i, sign in enumerate((-1, 1)):
-            wing, motor = rows[1+i], rows[3+i]
-            wing[:3] = view.lead + sign*right*.58 - axis[:, 2]*.18
-            wing[3:6] = (.19, .76, .065)
-            wing[6:15] = facing(sign*right*.8-axis[:, 2]*.6)[:, [0, 2, 1]].T.reshape(-1)
-            motor[:3] = view.lead + sign*right*.89 - axis[:, 2]*.46
-            motor[3:6] = (.105, .39, .115)
-            motor[6:15] = body.T.reshape(-1)
-            motor[15:21] = [*palette(hue), 2.7, 0, 1]
-            if gentle:
-                continue
-            points = path + right*sign*(.89+.11*np.sin(t*6))[:,None]
-            delta = np.diff(points, axis=0)
-            length = np.linalg.norm(delta, axis=1)
-            forward = delta / np.maximum(length[:,None], 1e-8)
-            side = np.cross(forward, up)
-            side /= np.maximum(np.linalg.norm(side, axis=1, keepdims=True), 1e-8)
-            jet = rows[5+i*TRAIL:5+(i+1)*TRAIL]
-            jet[:, :3] = points[:-1] + delta*.5
-            jet[:, 3:6:2] = (.079 - .075*t[:-1,None])
-            jet[:, 4] = length*.82
-            jet[:, 6:15] = np.column_stack((side, forward, np.cross(side, forward)))
-            jet[:, 15:18] = palette(hue+.12*t[:-1,None])**2
-            jet[:, 18] = 3.8 * (1.-t[:-1])**1.5
-            jet[:, 19] = 2
-        self.trail_buffer.write(rows.tobytes())
-        return len(rows)
-
     def _opaque(self, target, vp, eye, reflected):
         ctx = self.ctx
         target.use()
@@ -380,6 +336,7 @@ class WorldVisual:
         for vao, count, shape in self.parts:
             self.programs["part"]["portal"] = int(shape in ("torus", "arch"))
             vao.render(instances=count)
+        self.squadron.draw_bodies(dict(time=self.clock), reflected)
         # Far plane last so terrain and the skyline occlude expensive sky pixels.
         ctx.depth_func = "<="
         self.sky_vao.render(vertices=3)
@@ -414,6 +371,8 @@ class WorldVisual:
         world, ctx = self.world, self.ctx
         control = getattr(frame, "camera", None) or CameraControl()
         view = self.rig.update(frame, control)
+        self.clock = frame.time
+        self.squadron.update(self.rig, view, frame, control)
         width, height = frame.size
         projection = kit.perspective(view.fov, width / height, .3, 1600.)
         vp = projection @ kit.look_at(view.eye, view.target, view.up)
@@ -456,10 +415,7 @@ class WorldVisual:
             program = self.programs["water"]
             program["deep"] = tuple(world.water["color"])
             self.water.render()
-        if view.shot != "ride":
-            count = self._trail(view, 1. if control.speed >= 0 else -1., frame.gentle)
-            self.programs["part"]["portal"] = 0
-            self.trail_vao.render(instances=count)
+        self.squadron.draw_trails(view, target, frame)
         ctx.enable(gl.BLEND)
         ctx.blend_func = gl.ONE, gl.ONE
         program = self.programs["label"]
@@ -487,7 +443,7 @@ class WorldVisual:
             ctx.disable(gl.PROGRAM_POINT_SIZE)
         ctx.blend_func = gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA
         ctx.disable(gl.BLEND | gl.DEPTH_TEST)
-        self.status = (f"{world.title}  " if world.named else "") + self._status(view, control)
+        self.status = (f"{world.title}  " if world.named else "") + self._status(view, control) + f"  {self.squadron.name.title()}"
 
     @staticmethod
     def _status(view, control):
@@ -499,7 +455,11 @@ class WorldVisual:
 
     def release(self):
         self._release_scene()
-        for resource in (self.laser_vao, self.noise, self.trail_vao, self.trail_buffer, self.sky_vao, self.label_vao,
+        if self.squadron is not None:
+            self.squadron.release()
+            for name in ("craft", "ribbon"):
+                self.programs.pop(name, None)
+        for resource in (self.laser_vao, self.noise, self.sky_vao, self.label_vao,
                          *(buffer for buffer, _ in self.meshes.values()), *self.programs.values()):
             resource.release()
 

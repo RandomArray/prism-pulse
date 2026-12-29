@@ -16,6 +16,8 @@ from pathlib import Path
 
 import numpy as np
 
+from fleet import NAMES
+
 TAU = 2 * math.pi
 SHAPES = ("box", "cylinder", "sphere", "cone", "torus", "arch", "cliff", "crystal", "fir")
 STYLES = ("solid", "neon", "windows", "rock", "glass", "equalizer")
@@ -230,6 +232,7 @@ class World:
         self.fog = dict(color=None, density=.006)
         self.motes = dict(count=1400, size=1., hue=.6)
         self.hues = (.6, .9)
+        self.craft = None  # one of fleet.NAMES; None picks one by seed
         self.passes = []
         self.fixed = False
         self._proxies = None
@@ -509,9 +512,8 @@ class CameraRig:
                 target = lead + heading * 8
                 bank = 0.
             eye = self._boom(lead, eye, dt)
-        # Keep the lens and track speed steady. Bank slowly through accents.
-        lean = .036 * groove * frame.sway if self.shot in ("ride", "chase") else 0.
-        tilt = bank + roll + lean
+        # Keep the lens, horizon and track speed steady. The aircraft rock with the music instead.
+        tilt = bank + roll
         up = math.cos(tilt) * UP - math.sin(tilt) * right
         self.view = View(eye, target, up, self._fov(self.shot, control), self.shot, lead, heading, self.bank)
         return self.view
@@ -1265,7 +1267,7 @@ GENERATORS = {"river-run": river_run, "neon-city": neon_city, "sky-islands": sky
 # --- world.json --------------------------------------------------------------------------------------
 
 TOP_LEVEL = {"generator", "params", "seed", "sky", "fog", "terrain", "water", "parts", "labels", "track",
-             "shots", "fov", "motes"}
+             "shots", "fov", "motes", "craft"}
 
 
 def _number(value, where, low, high):
@@ -1508,6 +1510,8 @@ def build_world(spec, seed=0, folder=None):
         world.shots = tuple(shots)
     if "fov" in spec:
         world.fov = _number(spec["fov"], "fov", -50, 50)
+    if "craft" in spec:
+        world.craft = _choice(spec["craft"], "craft", NAMES)
     if "motes" in spec:
         motes = _keys(spec["motes"], "motes", {"count", "size", "hue"})
         count = motes.get("count", 1200)

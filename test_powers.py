@@ -9,10 +9,12 @@ from unittest import mock
 
 import numpy as np
 
+import fleet
+import fleetgl
 import main
 import scenery
 from powers import FUSIONS, LENSES, LOOKS, REST, Moment, Moments, Powers, Quality, Rack
-from presets import discover
+from presets import CameraControl, RenderFrame, discover
 
 
 class PowerTests(unittest.TestCase):
@@ -127,21 +129,30 @@ class ControlTests(unittest.TestCase):
         self.assertEqual(sorted(held), ["power-0", "power-0", "power-1", "power-1", "power-2", "power-2"])
 
 
-class EventHorizonTests(unittest.TestCase):
+def load_visual(name):
+    path = Path(main.HERE) / "presets" / name / "visual.py"
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_") + "_visual", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class SteadyCameraTests(unittest.TestCase):
     def test_music_never_moves_the_camera(self):
-        path = Path(main.HERE) / "presets" / "event-horizon" / "visual.py"
-        spec = importlib.util.spec_from_file_location("event_horizon_visual", path)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        for name in ("event-horizon", "labyrinth", "mandelbulb-titan", "hyperbolic-halls"):
+            with self.subTest(preset=name):
+                self.check(load_visual(name))
+
+    def check(self, module):
         paths = []
         for loud in (0., 1.):
             with mock.patch.object(module.kit, "Resources"):
-                scene = module.create(None, path.parent)
+                scene = module.create(mock.MagicMock(), None)
             views = []
             for i in range(900):
                 hit = loud * (i % 15 < 4)
                 scene._travel(SimpleNamespace(
-                    time=i / 30, seed=.4, knobs=(.5,) * 4, powers=(0.,) * 3, bands=(hit,) * 3, kick=hit, snare=hit,
+                    time=i / 30, seed=.4, knobs=(.5,) * 4, powers=(0.,) * 3, power_age=(1000.,) * 3, bands=(hit,) * 3, kick=hit, snare=hit,
                     hat=hit, sub=hit, melody=hit, sway=hit * (-1) ** (i // 15), pulse=hit))
                 views.append(np.concatenate(scene.camera()))
             paths.append(np.array(views))
@@ -149,12 +160,72 @@ class EventHorizonTests(unittest.TestCase):
         np.testing.assert_allclose(*paths)
 
 
+class GeometryTests(unittest.TestCase):
+    def test_every_maze_is_solved_through_open_rooms(self):
+        module = load_visual("labyrinth")
+        for seed in range(12):
+            open_, path = module.carve(np.random.default_rng(seed))
+            self.assertEqual(path[-1], (module.SIZE // 2, module.SIZE // 2))
+            self.assertEqual(path[0][0], 1)
+            self.assertTrue(all(open_[x, y] for x, y in path))
+            self.assertTrue(all(abs(a - c) + abs(b - d) == 1 for (a, b), (c, d) in zip(path, path[1:])))
+            # Rounded corners must still keep the camera out of the walls.
+            cells = np.floor(module.smooth(path, .42)).astype(int)
+            self.assertTrue(open_[cells[:, 0], cells[:, 1]].all())
+
+    def test_mandelbrot_targets_repeat_exactly(self):
+        module = load_visual("mandelbrot-abyss")
+        for seed in range(4):
+            orbit, preperiod, multiplier = module.find_target(np.random.default_rng(seed))
+            self.assertLessEqual(len(orbit), module.ORBIT)
+            again = orbit[-1] ** 2 + orbit[1]
+            self.assertLess(abs(again - orbit[preperiod]), 1e-12)
+            self.assertGreater(abs(multiplier), 1.)
+
+    def test_hyperbolic_rooms_join_at_right_angles(self):
+        module = load_visual("hyperbolic-halls")
+        products = module.FACES @ np.diag(module.METRIC) @ module.FACES.T
+        np.testing.assert_allclose(np.diag(products), 1.)
+        self.assertEqual(int((np.abs(products) < 1e-9).sum()), 12 * 5)
+
+
+class FleetTests(unittest.TestCase):
+    def test_every_craft_is_a_sound_mesh_of_comparable_size(self):
+        for name in fleet.NAMES:
+            with self.subTest(craft=name):
+                craft = fleet.craft(name)
+                v = craft.vertices
+                self.assertEqual((v.shape[1], len(v) % 3), (fleet.STRIDE, 0))
+                self.assertTrue(np.isfinite(v).all())
+                np.testing.assert_allclose(np.linalg.norm(v[:, 3:6], axis=1), 1., atol=1e-3)
+                self.assertTrue((2. < np.ptp(v[:, :3], axis=0)[[0, 2]]).all() and np.abs(v[:, :3]).max() < 2.6)
+                self.assertTrue(craft.engines and craft.tips)
+
+    def test_music_rocks_the_aircraft(self):
+        world = scenery.build_world({"generator": "sky-islands"}, 1)
+        rig, control = scenery.CameraRig(world), CameraControl(director=False)
+        with mock.patch.object(fleetgl.kit, "Resources"):
+            squadron = fleetgl.Squadron(mock.MagicMock(), "", lambda name: "")
+        squadron.reset(world, 1)
+        banks = []
+        for sway in (-.8, .8):
+            frame = RenderFrame((640, 360), 1., 0., 1., (.4,) * 3, 0., 0., 120., 0., False, False, False, .3, (.5,) * 4, False, sway=sway)
+            squadron.update(rig, rig.update(frame, control), frame, control)
+            banks.append(squadron.bank)
+        self.assertGreater(banks[1] - banks[0], .1)
+
+    def test_worlds_can_name_their_craft(self):
+        self.assertEqual(scenery.build_world({"generator": "sky-islands", "craft": "manta"}, 1).craft, "manta")
+        with self.assertRaises(ValueError):
+            scenery.build_world({"generator": "sky-islands", "craft": "bicycle"}, 1)
+
+
 class SceneAbilityTests(unittest.TestCase):
     def test_declared_abilities_are_used_by_the_scene(self):
         catalog = discover([])
         self.assertIsNone(catalog["wormhole"].abilities)
         declared = [p for p in catalog.values() if p.abilities and p.kind != "world"]
-        self.assertGreaterEqual(len(declared), 11)
+        self.assertGreaterEqual(len(declared), 16)
         for preset in declared:
             code = preset.path.read_text(encoding="utf-8")
             for index, axis in enumerate("xyz"):

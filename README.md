@@ -1,11 +1,13 @@
 # Prism Pulse
 
 Prism Pulse is a standalone, MilkDrop-inspired music visualizer for Windows.
-Mix 32 audio-reactive scenes with 12 transition styles using the keyboard,
+Mix 36 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
 
-![Nine of the newer scenes, including Event Horizon, Genesis and Star Whale](preview/New-Worlds.png)
+![The fractal, labyrinth and hyperbolic scenes with three of the aircraft](preview/Fractals-and-Fleet.png)
+
+![Nine more scenes, including Event Horizon, Genesis and Star Whale](preview/New-Worlds.png)
 
 ![Six Prism Pulse scenes, including Neon City, River Run and Sky Islands](preview/Worlds.png)
 
@@ -92,7 +94,7 @@ After restarting Chrome, look up its new process ID before launching again.
 The HUD names the current abilities and effects. With the HUD hidden, a short
 notice confirms each action unless you started with `--clean`.
 
-- **Abilities**: 18 scenes have their own, listed below. The others use
+- **Abilities**: 22 scenes have their own, listed below. The others use
   Shockwave, Starburst and Time Surge.
 - **Lenses**: mirror, kaleido, droste, planet, liquid, crystal, slices and prism.
 - **Looks**: ember, abyss, noir, acid, hologram, etching and dream.
@@ -122,6 +124,13 @@ Try a silent, repeatable flight through the laser arena.
 | `gateway-run` | Race past glass spires and segmented portals under a ringed planet on a hand-built course. |
 | `genesis` | Explore a new, named planet on every take, with its own terrain, sea, sky, plant life and landmark. |
 
+An aircraft and two wingmen lead the way through every world. They fly wide in
+the open and fall into line where the course is tight. Each new world picks one
+of five craft: the **Falcon** interceptor, the rippling **Manta**, the
+wing-beating **Dragonfly**, the twin-turbine **Comet** or the ring-winged
+**Halo**. Press **L** to change it. The Swing macro rocks the aircraft with the
+music while the camera stays level.
+
 World abilities are **Quake**, **Skyfire** (aurora and meteors) and **Hyperdrive**.
 
 Press **C** to cut to another shot or **V** to toggle the automatic director.
@@ -138,6 +147,7 @@ In Prism Worlds they control object scale, swing, hue and glow.
 | Page Up / Page Down | Raise or lower the camera |
 | 9 / 0 | Roll left or right |
 | Home | Restore camera settings and return to the track |
+| L | Change the aircraft |
 
 ## Live setup
 
@@ -197,6 +207,18 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
   then begins a new approach. Music only touches the light: each frequency warms
   its own orbit, kicks send soft echoes across the disk and highs stir the stars.
   (Polar Jets, Star Feast, Plunge)
+- **Labyrinth** (`labyrinth`): glide through a moonlit stone maze along its real
+  solution, toward a pillar of light at the center. Then a new maze begins.
+  Runes glow with the spectrum. (Walls Fall, Ascend, Golden Thread)
+- **Mandelbrot Abyss** (`mandelbrot-abyss`): a continuous dive into the hub of a
+  Mandelbrot spiral, from the whole set to a magnification of about ten
+  billion or more. Each dive picks a new spiral. (Dive, Gilding, Tidal Bloom)
+- **Mandelbulb Titan** (`mandelbulb-titan`): a slow orbit around a 3D fractal the
+  size of a moon, as its surface grows and dissolves. (Metamorph, Core Fire,
+  Close Pass)
+- **Hyperbolic Halls** (`hyperbolic-halls`): flight through dodecahedral rooms
+  that only fit together in curved, hyperbolic space. (Light Wave, Stained
+  Glass, Overgrow)
 - **Aurora Fjord** (`aurora-fjord`): light curtains over snowy peaks and still
   water. (Solar Storm, Meteor Shower, First Light)
 - **Storm Cathedral** (`storm-cathedral`): flight through towering thunderclouds.
