@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "clockwork-canyon",
+  "title": "Clockwork Canyon / 3D",
+  "kind": "python",
+  "knobs": ["Pace", "Gear Speed", "Hue", "Furnace"],
+  "abilities": ["Overwind", "Molten Core", "Frozen Hour"],
+  "scale": 0.5,
+  "bloom": true,
+  "trails": false
+}

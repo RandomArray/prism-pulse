@@ -301,6 +301,83 @@ class Resources:
         self.owned.clear()
 
 
+# Paste after FRAME_GLSL to use what a `Listener` hears.
+LISTEN_GLSL = """
+uniform sampler2D tones;
+uniform vec3 mood;      // eased bass, highs and melody
+uniform vec4 echoes;    // seconds since the last four kicks
+float tone(float x) { return texture(tones,vec2(clamp(x,0.,1.),.5)).r; }
+// Soft waves that each kick sends out, at a distance d from where they start.
+float echo(float d, float speed, float sharp) {
+    vec4 gap = (d-echoes*speed)*sharp;
+    return dot(exp(-gap*gap),exp(-echoes*.6)*smoothstep(0.,.2,echoes));
+}
+"""
+_EASE = FRAME_GLSL + """
+in vec2 uv;
+uniform sampler2D before;
+uniform float follow;
+out vec4 color;
+void main() {
+    float level = 0.;
+    for (int i=-3;i<=3;i++) level += spectrum(clamp(uv.x+float(i)*.014,0.,1.))/7.;
+    color = vec4(mix(texture(before,uv).r,level,follow));
+}
+"""
+
+
+def approach(value, target, step, seconds):
+    """Ease `value` toward `target`, covering about two thirds of the gap every `seconds`."""
+    return value + (target - value) * (1. - math.exp(-step / seconds))
+
+
+class Listener:
+    """Turns music into slow light: an eased mood, a smoothed spectrum and waves launched by kicks.
+
+    Nothing it returns jumps, so a scene can follow the music without shaking.
+    """
+
+    def __init__(self, resources):
+        self.last = None
+        self.mood = [0., 0., 0.]
+        self.echoes, self.next_echo, self.kick = [100.] * 4, 0, 0.
+        self.ease = resources.screen(_EASE)
+        self.tones = [resources.surface((128, 1), "f2", 1) for _ in range(2)]
+        self.elapsed = 0.
+
+    def hear(self, frame):
+        """Call once per frame. Returns the seconds since the previous call, at most 0.1."""
+        step = 0. if self.last is None else max(0., min(.1, frame.time - self.last))
+        self.last, self.elapsed = frame.time, step
+        heard = (max(frame.sub, .7 * frame.bands[0]), max(frame.hat, frame.bands[2]), frame.melody)
+        for i, value in enumerate(heard):
+            self.mood[i] = approach(self.mood[i], value, step, .33 if value > self.mood[i] else .9)
+        self.echoes = [min(100., age + step) for age in self.echoes]
+        if frame.kick > .35 and self.kick <= .35 and min(self.echoes) > .42:
+            self.echoes[self.next_echo] = 0.
+            self.next_echo = (self.next_echo + 1) % 4
+        self.kick = frame.kick
+        return step
+
+    def listen(self, frame, target, audio, unit=1):
+        """Update the smoothed spectrum, bind it to `unit` and return the uniforms for LISTEN_GLSL."""
+        audio.use(0)
+        self.tones.reverse()
+        self.tones[0].use()
+        self.tones[1].color_attachments[0].use(unit)
+        set_frame(self.ease.program, frame, before=unit, follow=1. - math.exp(-self.elapsed * 3.))
+        self.ease.render(vertices=3)
+        target.use()
+        self.tones[0].color_attachments[0].use(unit)
+        return dict(tones=unit, mood=tuple(self.mood), echoes=tuple(self.echoes))
+
+
+def view_basis(eye, target, up=(0., 1., 0.)):
+    """Eye, right, up and forward as arrays, for a ray-marched camera."""
+    view = look_at(eye, target, up)
+    return np.asarray(eye, "f8"), view[0, :3], view[1, :3], -view[2, :3]
+
+
 def gl_matrix(matrix):
     """Bytes for a `uniform mat4` (or matN) written with `program[name].write(...)`."""
     return np.asarray(matrix, dtype="f4").T.tobytes()

@@ -1,9 +1,11 @@
 # Prism Pulse
 
 Prism Pulse is a standalone, MilkDrop-inspired music visualizer for Windows.
-Mix 36 audio-reactive scenes with 12 transition styles using the keyboard,
+Mix 41 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
+
+![Neurons, the 120-cell, the infinite library, the clockwork canyon and the murmuration](preview/Impossible-Places.png)
 
 ![The fractal, labyrinth and hyperbolic scenes with three of the aircraft](preview/Fractals-and-Fleet.png)
 
@@ -94,7 +96,7 @@ After restarting Chrome, look up its new process ID before launching again.
 The HUD names the current abilities and effects. With the HUD hidden, a short
 notice confirms each action unless you started with `--clean`.
 
-- **Abilities**: 22 scenes have their own, listed below. The others use
+- **Abilities**: 27 scenes have their own, listed below. The others use
   Shockwave, Starburst and Time Surge.
 - **Lenses**: mirror, kaleido, droste, planet, liquid, crystal, slices and prism.
 - **Looks**: ember, abyss, noir, acid, hologram, etching and dream.
@@ -207,6 +209,18 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
   then begins a new approach. Music only touches the light: each frequency warms
   its own orbit, kicks send soft echoes across the disk and highs stir the stars.
   (Polar Jets, Star Feast, Plunge)
+- **Infinite Library** (`infinite-library`): a slow spiral down a library of
+  hexagonal galleries that repeat forever in every direction. Gilded spines glow
+  with the spectrum. (Flight of Books, Moonfall, Living Ink)
+- **Clockwork Canyon** (`clockwork-canyon`): flight between walls of meshing
+  gears toward a giant clock. (Overwind, Molten Core, Frozen Hour)
+- **Murmuration** (`murmuration`): 42,000 starlings fold and pour through a
+  sunset over water. (Falcon Strike, Night Falls, Great Bird)
+- **Synapse Forest** (`synapse-forest`): a drift among living neurons. Kicks send
+  signals racing along their branches. (Thought Storm, Synesthesia,
+  Neurotransmitters)
+- **The 120-Cell** (`polytope-120`): a solid made of 120 dodecahedra, turning in
+  four dimensions. (Inside Out, Stained Glass, Hopf Rings)
 - **Labyrinth** (`labyrinth`): glide through a moonlit stone maze along its real
   solution, toward a pillar of light at the center. Then a new maze begins.
   Runes glow with the spectrum. (Walls Fall, Ascend, Golden Thread)

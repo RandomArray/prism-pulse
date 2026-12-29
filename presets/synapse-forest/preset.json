@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "synapse-forest",
+  "title": "Synapse Forest / 3D",
+  "kind": "python",
+  "knobs": ["Drift", "Thickness", "Hue", "Signal"],
+  "abilities": ["Thought Storm", "Synesthesia", "Neurotransmitters"],
+  "scale": 1.0,
+  "bloom": true,
+  "trails": false
+}

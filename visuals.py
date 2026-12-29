@@ -190,16 +190,43 @@ void main() {
     color = vec4(light * .25, 0.);
 }
 """
-FEEDBACK = GLSL + """
+# Finds hard stair steps by contrast and blends along them. Flat areas return at once.
+SMOOTH = """
+float edgeLuma(vec3 c) { float l = dot(c,vec3(.3,.59,.11)); return l/(1.+l); }
+vec3 smoothEdges(sampler2D image, vec2 p) {
+    vec2 px = 1./vec2(textureSize(image,0));
+    vec3 c = max(texture(image,p).rgb,0.);
+    float m = edgeLuma(c);
+    float nw = edgeLuma(max(texture(image,p+vec2(-.5,-.5)*px).rgb,0.)), ne = edgeLuma(max(texture(image,p+vec2(.5,-.5)*px).rgb,0.));
+    float sw = edgeLuma(max(texture(image,p+vec2(-.5,.5)*px).rgb,0.)), se = edgeLuma(max(texture(image,p+vec2(.5,.5)*px).rgb,0.));
+    float lo = min(m,min(min(nw,ne),min(sw,se))), hi = max(m,max(max(nw,ne),max(sw,se)));
+    if (hi-lo < max(.022,hi*.1)) return c;
+    vec2 along = vec2(sw+se-nw-ne,nw+sw-ne-se);
+    along /= min(abs(along.x),abs(along.y))+max((nw+ne+sw+se)*.03,.004);
+    along = clamp(along,-6.,6.)*px;
+    vec3 close = .5*(max(texture(image,p-along/6.).rgb,0.)+max(texture(image,p+along/6.).rgb,0.));
+    vec3 far = .5*close+.25*(max(texture(image,p-along*.5).rgb,0.)+max(texture(image,p+along*.5).rgb,0.));
+    float l = edgeLuma(far);
+    return l < lo || l > hi ? close : far;
+}
+"""
+UPSCALE = GLSL + SMOOTH + """
+in vec2 uv;
+uniform sampler2D image;
+out vec4 color;
+void main() { color = vec4(smoothEdges(image,uv),1.); }
+"""
+FEEDBACK = GLSL + SMOOTH + """
 in vec2 uv;
 uniform sampler2D scene, history;
 uniform float onset, trail, sway;
+uniform bool edges;
 out vec4 color;
 void main() {
     vec2 p = uv - .5;
     vec2 warped = rot(.003 + onset*.001 + .003*sway) * p / 1.005 + .5;
     vec3 prior = texture(history,warped).rgb * trail;
-    vec3 fresh = max(texture(scene,uv).rgb, 0.);
+    vec3 fresh = edges ? smoothEdges(scene,uv) : max(texture(scene,uv).rgb, 0.);
     // Preserve display-referred midtones in existing packs and roll off HDR peaks.
     vec3 excess = max(fresh - .65, 0.);
     fresh = min(fresh,.65) + .35 * excess / (.35 + excess);
@@ -366,14 +393,15 @@ class Visualizer:
         self.quality = 1.
         self.render_scale = render_scale
         self.low = None
+        self.upscaled = False
         self.ctx = gl.create_context()
         self.ctx.blend_func = (gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
         self.objects = self.ctx.program(vertex_shader=OBJECT, fragment_shader=SURFACE)
         self.label = self.ctx.program(vertex_shader=LABEL, fragment_shader=INK)
         self.label_vao = self.ctx.vertex_array(self.label, [])
-        self.space, self.feedback, self.display, self.down, self.up, self.compose, self.rack_vao = [
+        self.space, self.feedback, self.display, self.down, self.up, self.compose, self.rack_vao, self.upscale = [
             self.ctx.vertex_array(self.ctx.program(vertex_shader=QUAD, fragment_shader=fragment), [])
-            for fragment in (SPACE, FEEDBACK, DISPLAY, DOWNSAMPLE, UPSAMPLE, COMPOSE, RACK)
+            for fragment in (SPACE, FEEDBACK, DISPLAY, DOWNSAMPLE, UPSAMPLE, COMPOSE, RACK, UPSCALE)
         ]
         self.feedback.program["history"] = 1
         self.display.program["outgoing"] = 1
@@ -662,9 +690,10 @@ class Visualizer:
         self.target.clear(depth=1.)
         ctx.enable_only(0)
         scale = max(.2, preset.scale * self.render_scale * self.quality * (.65 if outgoing else 1.))
+        self.upscaled = effect is not None and scale < .999
         if effect is None:
             self.draw_world(frame)
-        elif scale < .999:
+        elif self.upscaled:
             low = self._low_target(scale)
             low.use()
             low.clear(depth=1.)
@@ -672,9 +701,7 @@ class Visualizer:
             ctx.enable_only(0)
             self.target.use()
             low.color_attachments[0].use(0)
-            low.color_attachments[0].use(1)
-            self.display.program["blend"] = 1.
-            self.display.render(vertices=3)
+            self.upscale.render(vertices=3)
         else:
             effect.draw(frame, self.target, prior, self.audio)
         if (error := ctx.error) != "GL_NO_ERROR":
@@ -692,6 +719,7 @@ class Visualizer:
         decay = .042 if preset.kind == "worlds" else .09
         self.feedback.program["trail"] = (.5 ** (frame.delta / decay)) if trails else 0.
         self.feedback.program["sway"] = frame.sway if trails else 0.
+        self.feedback.program["edges"] = not self.upscaled  # the upscaler has smoothed them already
         self.feedback.program["onset"] = frame.transient if trails else 0.
         self.feedback.render(vertices=3)
         if preset.bloom:
