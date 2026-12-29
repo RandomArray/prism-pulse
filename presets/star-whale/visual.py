@@ -1,253 +1,126 @@
-"""A whale made of 90,000 stars swims above an ocean of light with her calf."""
+"""A whale with a galaxy under her skin swims with her calf over a mirror-still sea."""
 
 import math
 
-import moderngl as gl
 import numpy as np
 
 import kit
 
-COUNT, SEA = 90_000, 220
-
-
-def anatomy(rng, count=COUNT):
-    """Points on a whale: x runs from tail (-1) to snout (+1), then a part number and a 0-1 random value."""
-    parts = []
-
-    def body(n):
-        x = rng.uniform(-1, 1, n)
-        a = rng.uniform(0, math.tau, n)
-        # Blunt head, broad chest, long taper to the tail stock.
-        ahead = np.clip((x + 1) / 2, 0, 1)
-        r = .265 * np.power(ahead, .82) * np.power(np.clip(1 - ahead, 0, 1) + .008, .4) * 1.5
-        r = np.maximum(r, .018)
-        y, z = np.sin(a) * r, np.cos(a) * r * .9
-        belly = y < 0
-        y = np.where(belly, y * (.82 + .4 * np.exp(-((x - .45) / .32) ** 2)), y * .84)
-        y += .055 * np.exp(-((x + .18) / .06) ** 2) * (np.cos(a - math.pi / 2) > .93)
-        # Throat grooves run from the chin to the navel.
-        groove = belly & (x > -.05) & (x < .93)
-        z = np.where(groove, z * (1 + .05 * np.sign(np.sin(a * 26))), z)
-        return np.column_stack((x, y, z, np.where(groove, 1., 0.)))
-
-    def flipper(n, side):
-        u, v = rng.random(n) ** .8, rng.uniform(-1, 1, n)
-        chord = .085 * (1 - .72 * u ** 1.6) * (1 + .1 * np.sin(u * 26))
-        return np.column_stack((.38 - .3 * u - .16 * u * u + v * chord, -.13 - .19 * u + .05 * u * u,
-                                side * (.2 + .5 * u - .1 * u * u), np.full(n, 2.)))
-
-    def fluke(n, side):
-        u, v = rng.random(n) ** .8, rng.uniform(-1, 1, n)
-        chord = .1 * (1 - u) ** .7 + .008
-        return np.column_stack((-1.02 - .17 * u ** 1.7 + v * chord + .05 * (1 - u), .012 * v, side * .36 * u, np.full(n, 3.)))
-
-    share = int(count * .1)
-    for side in (-1, 1):
-        parts += [flipper(share, side), fluke(int(share * .7), side)]
-        eye = rng.normal(0, .006, (240, 3)) + [.66, -.035, side * .2]
-        parts.append(np.column_stack((eye, np.full(240, 4.))))
-    parts.append(body(count - sum(map(len, parts))))
-    points = np.vstack(parts)
-    rng.shuffle(points)
-    return np.column_stack((points, rng.random(count))).astype("f4")
-
-
-WHALE = kit.FRAME_GLSL + """
-in vec4 at;
-in float luck;
-uniform mat4 vp;
-uniform vec3 eye, place;
-uniform float size, swim, heading, pitch, mirror;
-out vec3 tint;
-void main() {
-    vec3 p = at.xyz;
-    float part = at.w;
-    // The stroke travels down the spine and grows toward the flukes.
-    float tail = clamp((.35-p.x)*.8,0.,1.2);
-    float wave = sin(swim+p.x*2.3);
-    if (part > 2.5 && part < 3.5) p.y += .05*sin(swim-2.7-1.1)*abs(p.z)*5.;
-    if (part > 1.5 && part < 2.5) {
-        float u = clamp((abs(p.z)-.2)/.42,0.,1.);
-        p.y += u*u*(.17*sin(swim*.5-u)+.05*gesture.x);
-        p.x += u*.05*cos(swim*.5);
-    }
-    p.y += tail*tail*.17*wave+.012*sin(swim);
-    p.z += .035*sin(swim*.5+p.x*1.5)*tail;
-    vec3 rest = p;
-    if (powers.z > 0.) {
-        // Loosen into a drifting cloud of stars that still remembers its shape.
-        vec3 r = vec3(hash(luck*91.),hash(luck*177.+3.),hash(luck*311.+7.))-.5;
-        p += (r*.8+.1*sin(time*.6+r*20.))*powers.z*(.1+.9*luck*luck);
-    }
-    float song = 0.;
-    if (powers.x > 0.) {
-        float d = distance(rest,vec3(.8,0.,0.));
-        song = exp(-pow((d-power_age.x*.95)*6.,2.))*powers.x;
-        p += normalize(vec3(0.,p.y,p.z)+1e-4)*song*.045;
-    }
-    p.xy = rot(pitch)*p.xy;
-    p.xz = rot(heading)*p.xz;
-    p = p*size+place;
-    if (mirror < 0.) {
-        p.y = -p.y;
-        p.x += .05*sin(p.y*7.+time*2.)*size;
-        p.z += .05*cos(p.y*6.-time*1.7)*size;
-    }
-    float dist = max(distance(eye,p),.1);
-    gl_Position = vp*vec4(p,1.);
-    float band = spectrum(clamp(.5-rest.x*.5,0.,1.)*.85);
-    vec3 blue = mix(palette(.58+knobs.z-.5),vec3(.35,.72,1.),.45);
-    vec3 rose = palette(.86+knobs.z-.5+.1*gesture.z);
-    tint = mix(blue,rose,smoothstep(.05,-.2,rest.y)*.65);
-    if (part > .5 && part < 1.5) tint = mix(tint,vec3(.8,.95,1.),.45);
-    if (part > 1.5 && part < 3.5) tint = mix(tint,palette(.45+knobs.z-.5),.4);
-    float energy = .3+1.25*band+song*4.+.35*drums.w;
-    // Bioluminescent spots along the flank answer the hi-hats.
-    float spot = pow(.5+.5*sin(rest.x*38.)*sin(rest.y*52.+1.),10.);
-    energy += spot*(.7+1.7*drums.z);
-    float bright = pow(luck,14.)*6.;
-    energy += bright*(.4+.6*sin(time*2.+luck*400.));
-    if (part > 1.5 && part < 3.5) energy *= .5;
-    if (part > 3.5) { tint = vec3(1.,.93,.75); energy = 1.7; }
-    float scale = resolution.y*.0056*size*(.55+.8*luck+bright*.22)/dist;
-    gl_PointSize = clamp(scale,1.,resolution.y*.02);
-    tint *= energy*min(1.,scale*scale)*(.17+.42*knobs.w)*(mirror < 0. ? .75 : 1.);
-    tint *= exp(-dist*.055)*(1.+1.2*powers.z);
-}
-"""
-POINT = """#version 330 core
-in vec3 tint;
-out vec4 color;
-void main() {
-    vec2 v = gl_PointCoord*2.-1.;
-    float d = dot(v,v);
-    if (d > 1.) discard;
-    color = vec4(tint*exp(-d*2.6)*1.3,1.);
-}
-"""
-OCEAN = kit.FRAME_GLSL + """
-uniform mat4 vp;
-uniform vec3 eye, place;
-uniform int side;
-out vec3 tint;
-void main() {
-    ivec2 cell = ivec2(gl_VertexID%side,gl_VertexID/side);
-    float step_ = .17;
-    vec2 snap = floor(eye.xz/step_);
-    vec2 g = vec2(cell)-float(side)*.5+snap;
-    vec2 q = (g+.5*vec2(hash(g.x+g.y*57.),hash(g.y-g.x*31.)))*step_;
-    float d = distance(q,eye.xz);
-    float r = distance(q,place.xz);
-    float y = .1*sin(q.x*.9+time*.8)+.08*sin(q.y*1.3-time*.7+q.x*.4)+.05*sin(q.x*2.7+q.y*2.1+time*1.7);
-    y *= .7+1.1*drums.w;
-    y += .16*sin(r*4.6-time*3.6)*exp(-r*.42)*(.4+drums.x);
-    float splash = exp(-pow((r-power_age.y*2.1+1.6)*2.1,2.))*powers.y;
-    y += splash*.6;
-    float ring = exp(-pow((r-power_age.x*3.)*2.5,2.))*powers.x;
-    gl_Position = vp*vec4(q.x,y,q.y,1.);
-    float band = spectrum(clamp(d*.075,0.,1.));
-    float crest = smoothstep(-.05,.3,y);
-    tint = mix(palette(.62+knobs.z-.5)*.35,mix(palette(.5+knobs.z-.5),vec3(.6,1.,1.),.4),crest);
-    float glint = pow(hash(g.x*13.7+g.y*3.1),18.)*(1.+drums.z*3.);
-    tint *= (.5+1.6*crest+2.2*band+glint*5.+splash*5.+ring*4.)*exp(-d*.1)*2.2;
-    float s = resolution.y*.011/max(gl_Position.w,.1);
-    gl_PointSize = clamp(s,1.,12.);
-    tint *= min(1.,s*s)*smoothstep(.4,1.4,gl_Position.w);
-}
-"""
-SKY = kit.FRAME_GLSL + """
+FRAGMENT = kit.FRAME_GLSL + kit.LISTEN_GLSL + """
 in vec2 uv;
-uniform mat3 basis;
+uniform vec3 eye, right, up, fwd;
+uniform sampler3D fog;
+uniform float s_, song, shape;
 out vec4 color;
-float h2(vec2 p) { vec3 q=fract(p.xyx*vec3(.1031,.103,.0973)); q+=dot(q,q.yzx+31.32); return fract((q.x+q.y)*q.z); }
-float noise(vec2 p) {
-    vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
-    return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);
+vec3 dye(float h) { return palette(h+knobs.z-.5); }
+float hash2(vec2 p) { vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float hash3(vec3 p) { p = fract(p*vec3(.1031,.11369,.13787)); p += dot(p,p.yzx+19.19); return fract((p.x+p.y)*p.z); }
+float puff(vec3 p) { return texture(fog,p/16.).r; }
+float cloud(vec3 p) { return puff(p)*.53+puff(p*2.03+3.1)*.27+puff(p*4.11+7.7)*.13+puff(p*8.3+1.3)*.07; }
+vec3 stars(vec3 d, float size) {
+    vec3 c = vec3(0.); for (int k=0;k<3;k++) { float f = float(k); vec3 g = d*(38.+40.*f), i = floor(g), o = fract(g)-.5; float h = hash3(i+f*9.); if (h < .94) continue; o -= (vec3(fract(h*61.),fract(h*177.),fract(h*317.))-.5)*.6; float r = length(o-d*dot(o,d)), big = pow(fract(h*911.),7.); c += mix(vec3(.65,.8,1.),vec3(1.,.75,.5),fract(h*47.))*exp(-r*r*(1500.-900.*big)/size)*(.3+2.2*big)*(.7+.7*tone(fract(h*7.)*.9)); } return c;
 }
+uniform vec3 place[2];
+uniform vec4 body_[2];      // size, stroke, pitch, and how far the whale has swum
+uniform float leap;
+const vec3 MOON = normalize(vec3(-.66,.24,-1.));
+vec3 blue() { return mix(vec3(.3,.66,1.),dye(.58),.4); }
+vec3 rose() { return mix(vec3(1.,.42,.75),dye(.88),.45); }
+vec3 toLocal(vec3 p, int k) { p -= place[k]; p.xy = p.xy*rot(body_[k].z); return p/body_[k].x; }
+// Unbends the spine, so the rest of the animal can be built straight.
+vec3 straight(vec3 p, float swim) { float tail = clamp((.35-p.x)*.8,0.,1.2); p.y -= tail*tail*.17*sin(swim+p.x*2.3)+.012*sin(swim); p.z -= .035*sin(swim*.5+p.x*1.5)*tail; return p; }
+float smin_(float a, float b, float k) { float h = max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
+float whale(vec3 p, float swim) {
+    p = straight(p,swim); float z = abs(p.z), x = clamp(p.x,-1.02,.985), a = (x+1.03)/2.03, r = .4*pow(a,.86)*pow(1.-a+.006,.42); r = max(r,.021); float low = smoothstep(.03,-.05,p.y), chin = exp(-pow((x-.5)/.3,2.)), tall = mix(.8-.12*smoothstep(.45,.95,x),.84+.34*chin,low), wide = .93-.1*smoothstep(.55,1.,x); vec2 q = vec2(p.y/tall,z/wide); float l = length(q), th = atan(q.y,-q.x); float d = l-r; d = length(vec2(max(d,0.),p.x-x))+min(d,0.); d *= .8;
+    d += .0032*sin(th*34.)*smoothstep(1.35,1.15,th)*smoothstep(-.12,.05,p.x)*smoothstep(.95,.8,p.x); d += .0035*smoothstep(.006,.0,abs(p.y-(.012-.05*smoothstep(.95,.6,p.x))))*smoothstep(.56,.64,p.x); // throat pleats, and the line of the jaw
+    vec2 fin = vec2(p.x+.24-.35*max(p.y-.1,0.),p.y-.1); d = smin_(d,max(max(abs(fin.x)-.07+.75*max(fin.y,0.),abs(p.z)-.012),max(fin.y-.085,-fin.y-.06))*.7,.04);
+    { vec3 g = floor(vec3(p.x*17.,p.y*17.,0.)); vec3 o = vec3(fract(p.x*17.)-.5,fract(p.y*17.)-.5,0.); d -= .006*smoothstep(.35,.0,length(o.xy))*step(.45,hash3(g+3.))*smoothstep(.62,.72,p.x)*smoothstep(.0,.03,p.y)*smoothstep(.02,.06,z); }
+    float u = clamp((z-.13)/.6,0.,1.), chord = .092*(1.-.7*pow(u,1.7))*(1.+.05*sin(u*34.)*smoothstep(-.02,.03,p.x-(.4-.32*u-.17*u*u))), cy = -.1-.2*u+.05*u*u+u*u*.17*sin(swim*.5-u), cx = .4-.32*u-.17*u*u+u*.05*cos(swim*.5); vec2 f = vec2((p.x-cx)/chord,(p.y-cy)/(chord*.24)); float e = (length(f)-1.)*chord*.24; e = max(e,length(vec2(max(abs(p.x-cx)-chord,0.),max(abs(p.y-cy)-chord*.24,0.)))*.75); e = max(e,z-.72); d = smin_(d,max(e,.1-z)*.8,.05);
+    float v = clamp(z/.37,0.,1.), fc = .125*pow(1.-v,.75)+.004, fx = -1.05-.2*pow(v,1.6)+.05*(1.-v), notch = .05*exp(-v*14.); float fy = p.y-.25*sin(swim-3.8)*v*.22; f = vec2((p.x-fx-notch)/fc,fy/(fc*.15+.004)); e = (length(f)-1.)*(fc*.15+.004); e = max(e,length(vec2(max(abs(p.x-fx-notch)-fc,0.),max(abs(fy)-fc*.15-.004,0.)))*.75); e = max(e,z-.37); return smin_(d,e*.8,.03);
+}
+float swimmer(vec3 o, vec3 d, int k, int n) { float R = 1.42*body_[k].x; vec3 v = o-place[k]; float b = dot(v,d), h = b*b-dot(v,v)+R*R; if (h < 0.) return 1e3; h = sqrt(h); float t = max(-b-h,.02), far = -b+h, g = 0.; if (far < 0.) return 1e3; vec3 a = toLocal(o,k), w = d; w.xy = w.xy*rot(body_[k].z); w /= body_[k].x; for (int i=0;i<n;i++) { g = whale(a+w*t,body_[k].y)*body_[k].x; if (g < .0009*t) return t; t += g*.85; if (t > far) return 1e3; } return g < .006*t ? t : 1e3; }
+vec3 heavens(vec3 d) {
+    float y = max(d.y,0.), a = acos(clamp(dot(d,MOON),-1.,1.)); vec3 c = mix(vec3(.02,.055,.12)+blue()*.03,vec3(.004,.008,.028),smoothstep(0.,.6,y)); vec3 N = normalize(vec3(.74,.56,-.05)); float lane = dot(d,N), n = cloud(d*4.+1.), m = cloud(d*9.+n*2.), band = exp(-lane*lane*9.), rift = smoothstep(.44,.66,m*.6+n*.45)*exp(-lane*lane*60.); c += (mix(blue(),rose(),smoothstep(.4,.62,n))*.5+vec3(.4,.36,.34))*band*n*n*(1.7+1.8*knobs.y)*(1.-.85*rift); c += rose()*band*pow(smoothstep(.5,.8,m),2.)*.2;
+    c += stars(d,1.3)*(2.4+2.4*knobs.y+2.*band)*smoothstep(-.01,.1,y); c += stars(d.zxy*1.7,.8)*band*1.5; vec3 u = normalize(cross(MOON,vec3(0.,1.,0.))); vec2 g = vec2(dot(d,u),dot(d,cross(u,MOON)))/.046; float r = length(g); if (r < 1. && dot(d,MOON) > 0.) { vec3 k = vec3(g,sqrt(1.-r*r)); c = mix(c,vec3(1.,.96,.88)*(.75+.5*puff(k*3.+2.))*1.25*(1.-.3*r*r),smoothstep(1.,.95,r)); } c += vec3(.5,.65,.95)*(exp(-a*7.)*.22+exp(-a*24.)*.35);
+    float bank = smoothstep(.09,.0,y+.07*(cloud(vec3(d.x*5./(abs(d.z)+.6)+s_*.004,y*16.,3.))-.55)); return mix(c,vec3(.035,.075,.13)+vec3(.3,.4,.6)*exp(-a*3.)*.35,bank*.7);
+}
+vec3 skin(vec3 p, vec3 d, float t, int k, vec3 behind) {
+    float size = body_[k].x, sw = body_[k].y; vec3 l = toLocal(p,k), w = d; w.xy = w.xy*rot(body_[k].z); vec2 e = vec2(1.,-1.)*(.0014+.0006*t/size); vec3 n = normalize(e.xyy*whale(l+e.xyy,sw)+e.yyx*whale(l+e.yyx,sw)+e.yxy*whale(l+e.yxy,sw)+e.xxx*whale(l+e.xxx,sw)), q = straight(l,sw), M = MOON; M.xy = M.xy*rot(body_[k].z); float z = abs(q.z), wet = puff(q*26.); n = normalize(n+(vec3(wet,puff(q*26.+4.),puff(q*26.+8.))-.5)*.13);
+    float limb = smoothstep(.2,.3,z), pale = smoothstep(.02,-.09,q.y+.07*(puff(q*7.)-.5))*(1.-limb)+limb*smoothstep(.1,-.3,n.y)*.8; vec3 base = mix(vec3(.035,.05,.075)*(.6+.9*puff(q*9.)),vec3(.42,.47,.52)*(.75+.4*puff(q*14.)),pale); float scar = pow(1.-abs(2.*puff(q*vec3(5.,12.,12.)+3.)-1.),34.); base += scar*.12*(1.-pale); float barn = smoothstep(.72,.8,puff(q*38.))*smoothstep(.55,.85,q.x+.15*pale); base = mix(base,vec3(.55,.55,.5),barn*.7);
+    float look_ = length(vec2(q.x-.63,q.y+.035)*vec2(.85,1.)); base = mix(base,vec3(.006),smoothstep(.017,.012,look_)*step(.08,z)); base = mix(base,base*2.3+.03,smoothstep(.006,.0,abs(look_-.024))*step(.08,z)*.6);
+    float moon = max(dot(n,M),0.), fres = pow(1.-max(dot(n,-w),0.),4.); vec3 r = reflect(w,n); vec3 c = base*(vec3(.75,.88,1.1)*moon*2.6+blue()*(.3+.24*n.y)+vec3(.09,.17,.25)*(.5-.5*n.y)); c += vec3(.8,.9,1.)*(pow(max(dot(r,M),0.),40.)*.9+pow(max(dot(r,M),0.),7.)*.12)*(.5+wet)+blue()*fres*.75;
+    // Under the skin: three depths of stars, drifting gas, and lights that follow the music along the body.
+    vec3 in_ = vec3(0.); float level = tone(clamp(.5-q.x*.5,0.,1.)*.85), gas = cloud(q*5.5+vec3(s_*.02,0.,0.)); in_ += mix(blue(),rose(),smoothstep(.45,.7,puff(q*9.+7.))*.75)*pow(smoothstep(.34,.74,gas),2.2)*(.4+1.3*level)*(.4+1.1*puff(q*23.)); for (int j=0;j<3;j++) { float f = float(j); vec3 a = (q+w*size*(.02+.05*f))*(24.+13.*f), i = floor(a), o = fract(a)-.5; float h = hash3(i+f*11.); if (h < .62-.14*knobs.y) continue; o -= (vec3(fract(h*61.),fract(h*177.),fract(h*317.))-.5)*.55; float big = pow(fract(h*911.),5.); in_ += mix(blue(),vec3(1.,.93,.82),fract(h*47.))*exp(-dot(o,o)*(95.-60.*big))*(1.2+4.5*big)*(.75+.25*sin(s_*(.5+h)+h*50.))*(.6+1.3*level); }
+    float d2 = distance(q,vec3(.8,0.,0.)), ring = song*exp(-pow((d2-fract(power_age.x*.32)*3.)*11.,2.)); in_ *= (.7+1.9*knobs.w)*(1.-.45*pale)*(1.-.6*fres); in_ += blue()*ring*.85; c += in_*(1.+1.4*shape); return mix(c,behind+in_*2.+blue()*fres*.9,shape*.9);
+}
+vec3 air_(vec3 c, float t) { return mix(c,vec3(.03,.065,.115),1.-exp(-t*.013)); }
 void main() {
-    vec2 p = (uv-.5)*vec2(resolution.x/resolution.y,1.);
-    vec3 d = normalize(basis*vec3(p*.93,-1.));
-    float y = d.y;
-    float up = abs(y);
-    vec2 s = vec2(atan(d.x,-d.z),asin(up));
-    vec3 c = mix(palette(.63+knobs.z-.5)*.075+vec3(0.,.012,.03),vec3(.002,.003,.014),smoothstep(0.,.5,up));
-    // The Milky Way arcs over the scene.
-    float lane = s.y-.42-.3*sin(s.x*1.1+1.);
-    float dust = noise(s*5.)*.6+noise(s*13.+4.)*.4;
-    c += mix(palette(.72+knobs.z-.5),vec3(.8,.75,1.),.5)*exp(-lane*lane*26.)*dust*dust*(.3+.2*knobs.y);
-    c -= .05*exp(-lane*lane*150.)*noise(s*9.+7.);
-    for (int i=0;i<2;i++) {
-        vec2 g = s*(58.+66.*float(i));
-        float id = h2(floor(g)+float(i)*31.);
-        vec2 f = fract(g)-.5;
-        c += smoothstep(1.-.09*(.4+knobs.y),1.,id)*exp(-dot(f,f)*46.)*mix(vec3(.6,.8,1.),vec3(1.,.85,.65),fract(id*77.))
-            *(.7+.3*sin(time*2.+id*200.)+drums.z*.7);
-    }
-    c = max(c,0.);
-    c += palette(.55+knobs.z-.5)*exp(-up*26.)*(.12+.18*drums.w);
-    if (y < 0.) c *= .22+.35*exp(y*9.);
-    color = vec4(c,1.);
+    vec2 q = (uv-.5)*2.*vec2(resolution.x/resolution.y,1.); vec3 rd = normalize(fwd*1.95+q.x*right+q.y*up), c; float sea = rd.y < -.0004 ? -eye.y/rd.y : 1e3;
+    if (sea < 900.) {
+        vec3 p = eye+rd*sea; float run = body_[0].w, fade = 1./(1.+sea*.07), r = length(p.xz-place[0].xz); vec2 w = p.xz+vec2(run,0.); vec2 g = vec2(puff(vec3(w*.9,s_*.12))-puff(vec3(w*.9+vec2(.4,0.),s_*.12)),puff(vec3(w*.9,s_*.12))-puff(vec3(w*.9+vec2(0.,.4),s_*.12)))*1.1+vec2(puff(vec3(w*4.2,s_*.3))-.5,puff(vec3(w*4.2+9.,s_*.3))-.5)*.42+vec2(puff(vec3(w*11.,s_*.5))-.5,puff(vec3(w*11.+9.,s_*.5))-.5)*.3; vec2 out_ = (p.xz-place[0].xz)/max(r,.05); g += out_*sin(r*5.-s_*2.6)*exp(-r*.35)*(.05+.25*leap); float ring = echo(r,1.7,1.5)+song*1.6*exp(-pow((r-fract(power_age.x*.32)*7.)*1.8,2.)); g += out_*ring*.12;
+        vec3 n = normalize(vec3(g.x*.42*fade,1.,g.y*.42*fade)), m = reflect(rd,n); m.y = abs(m.y)+.004; vec3 s = heavens(m); float t0 = swimmer(p,m,0,40), t1 = swimmer(p,m,1,30); if (min(t0,t1) < 900.) { float k = min(t0,t1); s = skin(p+m*k,m,k+sea,t0 < t1 ? 0 : 1,s); } float f = .05+.95*pow(1.-max(dot(n,-rd),0.),3.); c = s*mix(f,1.,.25)*vec3(.82,.92,1.)+vec3(.001,.009,.016)+blue()*ring*.07; c += blue()*mood.x*.05*exp(-r*.5); c = air_(c,sea);
+    } else c = heavens(rd);
+    float t0 = swimmer(eye,rd,0,76), t1 = swimmer(eye,rd,1,60), t = min(t0,t1); if (t < sea) { int k = t0 < t1 ? 0 : 1; c = air_(skin(eye+rd*t,rd,t,k,c),t); }
+    // Water streams from her as she rises, and falls back as light.
+    if (leap > .01) { vec3 N = normalize(vec3(place[0].x-eye.x,0.,place[0].z-eye.z)); float k = dot(place[0]-eye,N)/dot(rd,N); vec3 p = eye+rd*k; vec2 v = vec2(dot(p-place[0],vec3(-N.z,0.,N.x)),p.y); for (int j=0;j<3;j++) { float f = float(j), x = v.x*(15.+9.*f), id = floor(x), h = hash2(vec2(id,f)); float fall = fract(v.y*.55+time*(.7+.5*h)+h*9.), drop = exp(-pow((fract(x)-.5)*6.,2.))*smoothstep(0.,.02,fall)*exp(-fall*13.); c += (blue()*.6+.4)*drop*leap*step(.45,h)*smoothstep(1.7,1.1,abs(v.x))*smoothstep(place[0].y+.1,place[0].y-.3,v.y)*smoothstep(0.,.1,v.y)*1.2*step(k,t+1.); } }
+    c *= 1.45; c = c/(1.+.12*c); c *= 1.-.4*dot(uv-.5,uv-.5); color = vec4(max(c,0.),1.);
 }
 """
 
 
-class Whale:
+class StarWhale:
     def __init__(self, ctx, folder):
-        self.ctx = ctx
         self.gl = kit.Resources(ctx)
-        self.swim, self.last, self.leap = 0., None, 0.
+        self.key = self.pace = None
+        self.s = self.age = self.song = self.leap = self.shape = 0.
         try:
-            points = anatomy(np.random.default_rng(11))
-            buffer = self.gl.keep(ctx.buffer(points.tobytes()))
-            self.sky = self.gl.screen(SKY)
-            self.program = self.gl.program(WHALE, POINT)
-            self.body = self.gl.keep(ctx.vertex_array(self.program, [(buffer, "4f 1f", "at", "luck")]))
-            self.ocean = self.gl.program(OCEAN, POINT)
-            self.sea = self.gl.keep(ctx.vertex_array(self.ocean, []))
+            self.ears = kit.Listener(self.gl)
+            self.view = self.gl.screen(FRAGMENT)
+            self.fog = kit.noise_volume(self.gl)
         except BaseException:
             self.release()
             raise
 
+    def _travel(self, frame):
+        if self.key != frame.seed:
+            self.key, self.s, self.age = frame.seed, frame.seed * 120., frame.seed * 90.
+        step = self.ears.hear(frame)
+        pace = 1. + 1.7 * frame.knobs[0]
+        self.pace = pace if self.pace is None else kit.approach(self.pace, pace, step, .9)
+        self.song = kit.approach(self.song, frame.powers[0], step, 1.0)
+        self.leap = kit.approach(self.leap, frame.powers[1], step, 2.2)
+        self.shape = kit.approach(self.shape, frame.powers[2], step, 1.9)
+        self.s += step * self.pace
+        self.age += step
+
+    def camera(self):
+        s = self.age
+        angle = 1.25 + .85 * math.sin(s * .053 + (self.key or 0.) * 7.)
+        reach = 3.45 + .4 * math.sin(s * .041) + 1.2 * self.leap
+        eye = np.array([math.cos(angle) * reach, 1. + .3 * math.sin(s * .047), math.sin(angle) * reach])
+        return kit.view_basis(eye, (-.15 + .15 * math.sin(s * .05), 1.12 + .8 * self.leap, 0.), (.02 * math.sin(s * .043), 1., 0.))
+
+    def pod(self):
+        """Where the mother and her calf are, and how each one swims."""
+        s, w = self.age, self.s
+        rise = 1.25 + .14 * math.sin(s * .31) + 1.2 * self.leap
+        tilt = .08 * math.sin(s * .31 + 1.2) + .42 * self.leap
+        calf = (-1.5 + .2 * math.sin(s * .2), rise - .38 + .1 * math.sin(s * .27), 1.3)
+        return dict(place=[(0., rise, 0.), calf],
+                    body_=[(1.75, w, tilt, w * .35), (.66, w * 1.45 + 2., tilt * .6 + .08 * math.sin(s * .23), w * .35)])
+
     def draw(self, frame, target, history, audio):
-        if self.last is None:
-            self.last = frame.time
-        step = max(0., min(.2, frame.time - self.last))
-        self.last = frame.time
-        self.swim += step * (1. + 1.7 * frame.knobs[0] + .7 * frame.sub)
-        self.leap += (frame.powers[1] - self.leap) * (1 - math.exp(-step * 1.6))
-        t = frame.time
-        width, height = frame.size
-        rise = 1.15 + .16 * math.sin(t * .31) + 1.5 * self.leap
-        pitch = .1 * math.sin(t * .31 + 1.2) + .75 * self.leap * math.cos(min(3.1, frame.power_age[1] * .9))
-        place = np.array([0., rise, 0.])
-        angle = 1.25 + .85 * math.sin(t * .083 + frame.seed * 7)
-        reach = 3.5 + .7 * math.sin(t * .061) + .9 * self.leap
-        eye = np.array([math.cos(angle) * reach, .95 + .35 * math.sin(t * .07), math.sin(angle) * reach])
-        look = np.array([.15 * math.sin(t * .05), rise * .62 + .32, 0.])
-        view = kit.look_at(eye, look, (.05 * frame.sway, 1., 0.))
-        vp = kit.perspective(50, width / height, .05, 80.) @ view
-        audio.use(0)
-        self.sky.program["basis"].write(view[:3, :3].astype("f4").tobytes())
-        kit.set_frame(self.sky.program, frame)
-        self.sky.render(vertices=3)
-        self.ctx.enable(gl.BLEND | gl.PROGRAM_POINT_SIZE)
-        self.ctx.blend_func = gl.ONE, gl.ONE
-        kit.set_frame(self.ocean, frame, vp=vp, eye=tuple(eye), place=tuple(place), side=SEA)
-        self.sea.render(gl.POINTS, vertices=SEA * SEA)
-        # The calf keeps to the shoulder and strokes a little faster.
-        herd = [(place, 1.75, self.swim, 0., pitch, COUNT),
-                (place + [-1.35 + .2 * math.sin(t * .2), -.42 + .1 * math.sin(t * .5), 1.25], .62, self.swim * 1.45 + 2,
-                 .1 * math.sin(t * .23), pitch * .6, COUNT // 3)]
-        for where, size, swim, heading, tilt, count in herd:
-            for mirror in (1., -1.):
-                kit.set_frame(self.program, frame, vp=vp, eye=tuple(eye), place=tuple(where), size=size, swim=swim,
-                              heading=heading, pitch=tilt, mirror=mirror)
-                self.body.render(gl.POINTS, vertices=count if mirror > 0 else count // 3)
-        self.ctx.disable(gl.BLEND | gl.PROGRAM_POINT_SIZE)
+        self._travel(frame)
+        eye, right, up, fwd = self.camera()
+        heard = self.ears.listen(frame, target, audio)
+        self.fog.use(2)
+        kit.set_frame(self.view.program, frame, eye=tuple(eye), right=tuple(right), up=tuple(up), fwd=tuple(fwd), fog=2,
+                      s_=self.age, song=self.song, leap=self.leap, shape=self.shape, **self.pod(), **heard)
+        self.view.render(vertices=3)
 
     def release(self):
         self.gl.release()
 
 
 def create(ctx, folder):
-    return Whale(ctx, folder)
+    return StarWhale(ctx, folder)

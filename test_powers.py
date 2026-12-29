@@ -152,7 +152,9 @@ class SteadyCameraTests(unittest.TestCase):
                      "cloud-dragon", "sunken-city", "total-eclipse", "sphere-cathedral", "ascent",
                      "ghost-ship", "magnetar", "fractal-citadel", "night-train", "colossi",
                      "world-turtle", "phoenix", "orrery", "dyson-swarm", "electron-clouds",
-                     "storm-cathedral", "aurora-fjord", "dune-monolith", "glass-reactor"):
+                     "storm-cathedral", "aurora-fjord", "dune-monolith", "glass-reactor",
+                     "tidal-orbit", "wormhole", "gyroid-cavern", "kaleido-cathedral",
+                     "cube-void", "star-whale", "spectrum-stage"):
             with self.subTest(preset=name):
                 self.check(load_visual(name))
 
@@ -499,7 +501,7 @@ class DragonTests(unittest.TestCase):
 class SceneAbilityTests(unittest.TestCase):
     def test_declared_abilities_are_used_by_the_scene(self):
         catalog = discover([])
-        self.assertIsNone(catalog["wormhole"].abilities)
+        self.assertIsNone(catalog["quaternion-julia"].abilities)
         declared = [p for p in catalog.values() if p.abilities and p.kind != "world"]
         self.assertGreaterEqual(len(declared), 68)
         for preset in declared:

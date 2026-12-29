@@ -5,6 +5,10 @@ Mix 88 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
 
+![Tumbling blocks in sunlit dust, a whale full of stars and a concert stage](preview/Star-Whale-and-Stage.png)
+
+![A sea under a ringed planet, a wormhole, a glowworm cave and a kaleidoscope of gems](preview/Early-Scenes-Reborn.png)
+
 ![Weathered slabs in a desert at dusk and a glass block with a burning core](preview/Glass-and-Dunes.png)
 
 ![A breaking wave, a storm canyon, a fjord under the aurora, a spiral galaxy and a moonlit meadow](preview/Sharper-Classics.png)
@@ -121,7 +125,7 @@ After restarting Chrome, look up its new process ID before launching again.
 The HUD names the current abilities and effects. With the HUD hidden, a short
 notice confirms each action unless you started with `--clean`.
 
-- **Abilities**: 75 scenes have their own, listed below. The others use
+- **Abilities**: 81 scenes have their own, listed below. The others use
   Shockwave, Starburst and Time Surge.
 - **Lenses**: mirror, kaleido, droste, planet, liquid, crystal, slices and prism.
 - **Looks**: ember, abyss, noir, acid, hologram, etching and dream.
@@ -390,13 +394,13 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
   patterns. (Spawn, Mutation, Tide)
 - **Ink Nebula** (`ink-nebula`): a fluid simulation of glowing ink.
   (Detonate, Maelstrom, Ink Rain)
-- **Star Whale** (`star-whale`): a whale made of stars and its calf above a
-  dark, reflecting sea. (Whalesong, Breach, Constellation)
+- **Star Whale** (`star-whale`): a whale with a galaxy under her skin swims
+  with her calf over a moonlit sea. (Whalesong, Breach, Constellation)
 - **Firefly Meadow** (`firefly-meadow`): moonlit grass that bends in the wind.
   (Gale, Firefly Swarm, Full Bloom)
-- **Tidal Orbit** (`tidal-orbit`) skims a dark ocean under a ringed planet.
-  Sub-bass lifts the waves, pitch shifts the sky color and hi-hats sparkle
-  across the water. Adjust swell, ring tilt, dusk and wind with macros 1–4.
+- **Tidal Orbit** (`tidal-orbit`): low flight over a rolling sea toward a sunset,
+  under a ringed giant and its moons. Adjust swell, ring tilt, dusk and wind with
+  macros 1–4. (Great Swell, Glowing Tide, Nightfall)
 - **Aurelia Drift** (`aurelia-drift`) follows twelve translucent jellyfish.
   Their bells flex with the low end, the current bends their tentacles and
   hi-hats light up the plankton. Adjust current, tendrils, iridescence and radiance.
@@ -417,16 +421,19 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
 - **Quaternion Julia**: a raymarched 3D slice through a 4D fractal. The music
   steers its Julia constant, and a macro moves the slice through the fourth
   dimension.
-- **Spectrum Stage**: a 3D OBJ model over a ring of 96 GPU spectrum bars
-  mirrored in the stage floor.
-- **Wormhole**: flight down a curving polygonal tunnel. Rings pass the camera
-  on every beat, and the walls stretch into warp streaks before each phrase change.
-- **Kaleido Cathedral**: flight through folded kaleidoscopic fractal
-  architecture whose gaps glow with the spectrum.
-- **Cube Void**: an endless, twisting lattice of tumbling cubes, each tuned to
-  its own frequency.
-- **Gyroid Cavern**: flight through an organic triply-periodic surface with
-  veins of light that pulse on the beat.
+- **Spectrum Stage** (`spectrum-stage`): a concert with your own 3D OBJ model inside
+  a ring of 96 spectrum towers, with moving lights, an LED wall and a crowd.
+  (Laser Show, Fountains of Fire, Confetti)
+- **Wormhole** (`wormhole`): a fall through a bridge in space, between walls of
+  burning gas, toward another galaxy at the far end. (Surge, Star Rain, Far Side)
+- **Kaleido Cathedral** (`kaleido-cathedral`): the view down a real kaleidoscope,
+  where cut gems tumble against the light between three mirrors. (Turn the Wheel,
+  Jewel Fire, Hall of Mirrors)
+- **Cube Void** (`cube-void`): an endless field of tumbling blocks of slate, brass
+  and lit glass, each tuned to its own frequency. (Assemble, Core Light, Shatter)
+- **Gyroid Cavern** (`gyroid-cavern`): a drift down a still river through a cave of
+  flowing limestone, under thousands of glowworms. (Glowworm Bloom, Fire Veins,
+  Daylight)
 
 Except for fixed worlds, each take re-rolls the preset seed, so tunnel shapes, fractal folds, and
 palettes differ each time they come up.

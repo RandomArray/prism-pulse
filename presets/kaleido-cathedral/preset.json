@@ -2,9 +2,10 @@
   "api": 1,
   "id": "kaleido-cathedral",
   "title": "Kaleido Cathedral / 3D",
-  "kind": "shader",
-  "trails": false,
-  "bloom": true,
+  "kind": "python",
   "knobs": ["Fold", "Scale", "Hue", "Glow"],
-  "scale": 0.64
+  "abilities": ["Turn the Wheel", "Jewel Fire", "Hall of Mirrors"],
+  "scale": 1.0,
+  "bloom": true,
+  "trails": false
 }

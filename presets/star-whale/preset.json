@@ -5,6 +5,7 @@
   "kind": "python",
   "knobs": ["Swim", "Stars", "Hue", "Radiance"],
   "abilities": ["Whalesong", "Breach", "Constellation"],
+  "scale": 0.76,
   "bloom": true,
   "trails": false
 }
