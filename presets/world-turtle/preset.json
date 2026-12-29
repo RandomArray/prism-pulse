@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "world-turtle",
+  "title": "World Turtle / Legend",
+  "kind": "python",
+  "knobs": ["Drift", "Nebula", "Hue", "Glow"],
+  "abilities": ["Living Shell", "Meteor Shower", "Nightfall"],
+  "scale": 0.5,
+  "bloom": true,
+  "trails": false
+}

@@ -1,9 +1,11 @@
 # Prism Pulse
 
 Prism Pulse is a standalone, MilkDrop-inspired music visualizer for Windows.
-Mix 83 audio-reactive scenes with 12 transition styles using the keyboard,
+Mix 88 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
+
+![A world turtle, a phoenix, a brass orrery, a Dyson swarm and electron clouds](preview/Myth-and-Matter.png)
 
 ![A ghost ship, a magnetar, a fractal citadel, a night train and walking colossi](preview/Giants-and-Ghosts.png)
 
@@ -115,7 +117,7 @@ After restarting Chrome, look up its new process ID before launching again.
 The HUD names the current abilities and effects. With the HUD hidden, a short
 notice confirms each action unless you started with `--clean`.
 
-- **Abilities**: 69 scenes have their own, listed below. The others use
+- **Abilities**: 74 scenes have their own, listed below. The others use
   Shockwave, Starburst and Time Surge.
 - **Lenses**: mirror, kaleido, droste, planet, liquid, crystal, slices and prism.
 - **Looks**: ember, abyss, noir, acid, hologram, etching and dream.
@@ -228,6 +230,24 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
   then begins a new approach. Music only touches the light: each frequency warms
   its own orbit, kicks send soft echoes across the disk and highs stir the stars.
   (Polar Jets, Star Feast, Plunge)
+- **World Turtle** (`world-turtle`): a star turtle swims through a nebula with
+  a whole world on its back: islands, a sea that pours over the edge, and a
+  small sun and moon. Notes light the seams of its shell. *Living Shell* fills
+  the plates with stars, *Meteor Shower* streaks past, and *Nightfall* puts out
+  the sun so the towns can shine.
+- **Phoenix** (`phoenix`): a bird of fire flies over a plain of ash and lava,
+  with notes running along its feathers. *Rebirth* rolls spheres of flame from
+  its heart, *Blue Flame* burns hotter, and *Ember Storm* fills the air.
+- **Orrery** (`orrery`): brass planets turn around a lamp in an old domed
+  observatory and throw long shadows over a marble floor. *Alignment* gathers
+  the planets in one line, *Open Dome* reveals the night sky, and *Comet* sends
+  one sailing round the room.
+- **Dyson Swarm** (`dyson-swarm`): three shells of mirrors circle a star, and
+  its light blazes through the gaps. *Full Harvest* beams the power away,
+  *Open Shell* parts the mirrors, and *Solar Storm* stirs the star.
+- **Electron Clouds** (`electron-clouds`): the real wave functions of hydrogen,
+  turning slowly from one state into the next. *Superposition* mixes four at
+  once, *Measure* breaks the cloud into points, and *Excite* sends in photons.
 - **Colossi** (`colossi`): walking machines taller than towers stride out of the
   morning mist. (Searchlights, Heat Ray, War Horn)
 - **Night Train** (`night-train`): a steam express crosses a stone viaduct above
@@ -239,7 +259,8 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
 - **Magnetar** (`magnetar`): a dead star spins inside the glowing loops of its
   magnetic field. (Twin Beams, Starquake, Magnetic Storm)
 - **Cloud Dragon** (`cloud-dragon`): a dragon as long as a river chases a
-  burning pearl through evening clouds. (Dragon Fire, Thunderstorm, Golden Scales)
+  burning pearl through evening clouds. Its legs paddle through the air, and
+  its head turns to look around as it flies. (Dragon Fire, Thunderstorm, Golden Scales)
 - **Sunken City** (`sunken-city`): a marble temple on the sea floor, with a
   crystal that still glows inside. (Reawaken, Leviathan, Bubble Storm)
 - **Total Eclipse** (`total-eclipse`): the sun's corona fills the sky above a

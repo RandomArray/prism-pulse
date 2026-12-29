@@ -77,7 +77,8 @@ class Transitions:
                   "polytope-120", "infinite-library", "clockwork-canyon", "cylinder-world", "spiral-gallery",
                   "tesseract-library", "living-sun", "rose-window", "ice-crystal",
                   "barrel-wave", "crystal-cave", "thousand-gates", "brilliant-cut", "hopf-fibration",
-                  "battle-moon", "trench-run", "first-contact", "total-eclipse", "magnetar"}
+                  "battle-moon", "trench-run", "first-contact", "total-eclipse", "magnetar",
+                  "dyson-swarm", "electron-clouds"}
         if "aurelia-drift" in (previous.id, incoming.id):
             choices += ["weave", "ribbon", "morph"]
         if "tidal-orbit" in (previous.id, incoming.id):
