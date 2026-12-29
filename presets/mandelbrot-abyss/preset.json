@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "mandelbrot-abyss",
+  "title": "Mandelbrot Abyss",
+  "kind": "python",
+  "knobs": ["Zoom", "Color Bands", "Hue", "Relief"],
+  "abilities": ["Dive", "Gilding", "Tidal Bloom"],
+  "scale": 0.6,
+  "bloom": true,
+  "trails": false
+}

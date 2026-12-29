@@ -40,6 +40,7 @@ class CameraControl:
     free: bool = False               # free-flight camera instead of the track
     move: tuple[float, float, float] = (0., 0., 0.)  # free flight: right, up, forward (-1 to 1, boost may exceed)
     look: tuple[float, float] = (0., 0.)             # free flight: yaw and pitch change this frame, radians
+    craft: int = 0                   # how many times the VJ has asked for the next aircraft
 
 
 @dataclass(frozen=True)

@@ -167,7 +167,10 @@ Python presets can `import kit` for common building blocks:
 
 [Event Horizon](presets/event-horizon/visual.py) uses these helpers to bend light
 rays step by step, and [Ink Nebula](presets/ink-nebula/visual.py) uses them for a
-multi-pass fluid simulation.
+multi-pass fluid simulation. [Labyrinth](presets/labyrinth/visual.py) stores a maze
+in a texture and steps rays through it, and
+[Mandelbrot Abyss](presets/mandelbrot-abyss/visual.py) computes a high-precision
+orbit in Python so the shader can zoom past single precision.
 
 With `rotation_nd`, `hypercube` and `project_down` you can tumble 5D or 6D
 objects on the CPU and upload the projected lines every frame.
@@ -248,6 +251,7 @@ generated course on each take.
 - Shots are ride, chase, orbit, flyby, crane and vista. Vista looks past the
   track toward the world's landmark, or its center if it has none.
 - `water.style` is water, clouds or lava.
+- `craft` is falcon, manta, dragonfly, comet or halo. Leave it out to pick one by seed.
 - For the built-in world abilities, add
   `"abilities": ["Quake", "Skyfire", "Hyperdrive"]` to the manifest.
 - A track takes `points` as [x, y, z] triples with Y up and `speed` in world

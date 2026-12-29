@@ -107,7 +107,7 @@ KEYS = {pg.K_SPACE: "take", pg.K_RETURN: "arm", pg.K_p: "arm-phrase", pg.K_LEFT:
         pg.K_5: "power-0", pg.K_6: "power-1", pg.K_7: "power-2", pg.K_y: "auto-abilities",
         pg.K_x: "lens", pg.K_z: "look", pg.K_UP: "amount-more", pg.K_DOWN: "amount-less", pg.K_BACKSPACE: "rack-clear",
         pg.K_j: "fuse", pg.K_k: "fusion", pg.K_n: "wild", pg.K_u: "moment-save", pg.K_i: "moment-next",
-        pg.K_F12: "capture"}
+        pg.K_F12: "capture", pg.K_l: "craft"}
 HERE = Path(__file__).resolve().parent
 NOTES = dict(enumerate(("left", "right", "arm", "take", "blackout", "auto", "arm-phrase",
                         "cam-next", "cam-director", "reroll", "cam-free", "transition",
@@ -126,6 +126,7 @@ class CameraDesk:
     def __init__(self):
         self.reset()
         self.cut, self.director, self.free = 0, True, False
+        self.craft = 0
 
     def reset(self):
         self.fov, self.speed, self.height, self.roll = 0., 1., 0., 0.
@@ -135,6 +136,8 @@ class CameraDesk:
         if action == "cam-next":
             self.cut += 1
             self.free = False
+        elif action == "craft":
+            self.craft += 1
         elif action == "cam-director":
             self.director = not self.director
         elif action == "cam-free":
@@ -162,7 +165,7 @@ class CameraDesk:
 
     def control(self, move=(0., 0., 0.), look=(0., 0.)):
         return CameraControl(self.cut, self.director, self.fov, self.speed, self.height, self.roll, self.free,
-                             tuple(move), tuple(look))
+                             tuple(move), tuple(look), self.craft)
 
 
 def midi_actions(midi):

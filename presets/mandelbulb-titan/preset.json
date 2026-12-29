@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "mandelbulb-titan",
+  "title": "Mandelbulb Titan / 3D",
+  "kind": "python",
+  "knobs": ["Orbit", "Power", "Hue", "Inner Light"],
+  "abilities": ["Metamorph", "Core Fire", "Close Pass"],
+  "scale": 0.55,
+  "bloom": true,
+  "trails": false
+}

@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "hyperbolic-halls",
+  "title": "Hyperbolic Halls / 4D",
+  "kind": "python",
+  "knobs": ["Glide", "Strut Width", "Hue", "Glow"],
+  "abilities": ["Light Wave", "Stained Glass", "Overgrow"],
+  "scale": 0.6,
+  "bloom": true,
+  "trails": false
+}
