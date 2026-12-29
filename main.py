@@ -88,7 +88,7 @@ def run(args, source, catalog, midi):
     size = tuple(min(v, int(d*.9)) for v, d in zip((1056, 640), displays[args.display]))
     pg.display.set_mode(size, pg.OPENGL | pg.DOUBLEBUF | pg.RESIZABLE, display=args.display)
     if not args.windowed:
-        pg.Window.from_display_module().set_fullscreen(desktop=True)
+        pg.display.toggle_fullscreen()
     pg.mouse.set_visible(args.windowed)
     renderer = Visualizer(args.render_scale, args.transition_style)
     try:
@@ -235,7 +235,6 @@ def perform(args, source, catalog, midi, renderer):
         renderer.fuse(catalog[key], value)
 
     fullscreen = not args.windowed
-    window = pg.Window.from_display_module()
 
     while True:
         stamp = perf_counter()
@@ -278,11 +277,8 @@ def perform(args, source, catalog, midi, renderer):
                     show_help = False
                     continue
                 if event.key == pg.K_F11:
-                    if fullscreen:
-                        window.set_windowed()
-                    else:
-                        window.set_fullscreen(desktop=True)
-                    fullscreen = not fullscreen
+                    pg.display.toggle_fullscreen()
+                    fullscreen = pg.display.is_fullscreen()
                     pg.mouse.set_visible(gallery.open or not fullscreen)
                     continue
                 if event.key == pg.K_ESCAPE and camera.free:
