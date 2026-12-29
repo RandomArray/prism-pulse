@@ -60,6 +60,8 @@ class Gallery:
         self.shown = [key for key, preset in self.catalog.items()
                       if all(word in " ".join((key, preset.title, *(preset.abilities or ()))).lower() for word in words)
                       and (not self.starred_only or key in self.stars)]
+        if words:                   # scenes named that way come before those with such an ability
+            self.shown.sort(key=lambda key: not all(word in self.catalog[key].title.lower() for word in words))
         self.index = self.top = 0
         self.dirty = True
 

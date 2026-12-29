@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "total-eclipse",
+  "title": "Total Eclipse / Standing Stones",
+  "kind": "python",
+  "knobs": ["Drift", "Corona", "Hue", "Twilight"],
+  "abilities": ["Diamond Ring", "Solar Flares", "Runes"],
+  "scale": 0.55,
+  "bloom": true,
+  "trails": false
+}

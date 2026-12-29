@@ -5,7 +5,7 @@
   "kind": "python",
   "knobs": ["Speed", "Detail", "Hue", "Lights"],
   "abilities": ["Turbolasers", "Wingmen", "Afterburner"],
-  "scale": 0.55,
+  "scale": 0.5,
   "bloom": true,
   "trails": false
 }

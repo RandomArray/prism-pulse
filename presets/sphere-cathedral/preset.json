@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "sphere-cathedral",
+  "title": "Sphere Cathedral / Fractal",
+  "kind": "python",
+  "knobs": ["Drift", "Shape", "Hue", "Light"],
+  "abilities": ["Gold Leaf", "Ember Core", "Breathing"],
+  "scale": 0.42,
+  "bloom": true,
+  "trails": false
+}

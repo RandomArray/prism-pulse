@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "sunken-city",
+  "title": "Sunken City / Legend",
+  "kind": "python",
+  "knobs": ["Drift", "Haze", "Hue", "Sunlight"],
+  "abilities": ["Reawaken", "Leviathan", "Bubble Storm"],
+  "scale": 0.42,
+  "bloom": true,
+  "trails": false
+}

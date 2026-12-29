@@ -1,9 +1,11 @@
 # Prism Pulse
 
 Prism Pulse is a standalone, MilkDrop-inspired music visualizer for Windows.
-Mix 73 audio-reactive scenes with 12 transition styles using the keyboard,
+Mix 78 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
+
+![A cloud dragon, a sunken city, a total eclipse, a sphere cathedral, a rocket and the trench run](preview/Sky-and-Legend.png)
 
 ![A battlecruiser, a battle moon, a trench run, a mothership, a saucer over a farm and alien visitors](preview/Visitors-and-Warships.png)
 
@@ -111,7 +113,7 @@ After restarting Chrome, look up its new process ID before launching again.
 The HUD names the current abilities and effects. With the HUD hidden, a short
 notice confirms each action unless you started with `--clean`.
 
-- **Abilities**: 59 scenes have their own, listed below. The others use
+- **Abilities**: 64 scenes have their own, listed below. The others use
   Shockwave, Starburst and Time Surge.
 - **Lenses**: mirror, kaleido, droste, planet, liquid, crystal, slices and prism.
 - **Looks**: ember, abyss, noir, acid, hologram, etching and dream.
@@ -224,6 +226,16 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
   then begins a new approach. Music only touches the light: each frequency warms
   its own orbit, kicks send soft echoes across the disk and highs stir the stars.
   (Polar Jets, Star Feast, Plunge)
+- **Cloud Dragon** (`cloud-dragon`): a dragon as long as a river chases a
+  burning pearl through evening clouds. (Dragon Fire, Thunderstorm, Golden Scales)
+- **Sunken City** (`sunken-city`): a marble temple on the sea floor, with a
+  crystal that still glows inside. (Reawaken, Leviathan, Bubble Storm)
+- **Total Eclipse** (`total-eclipse`): the sun's corona fills the sky above a
+  ring of standing stones. (Diamond Ring, Solar Flares, Runes)
+- **Sphere Cathedral** (`sphere-cathedral`): spheres packed inside spheres
+  without end, in marble and gold. (Gold Leaf, Ember Core, Breathing)
+- **Ascent** (`ascent`): a rocket climbs through the clouds toward the dark.
+  (Full Thrust, Stage Separation, Edge of Space)
 - **First Contact** (`first-contact`): a mothership as wide as a city plays your
   music on its light panels. (Light Speech, Open the Gate, Scout Ships)
 - **Night Visit** (`night-visit`): a flying saucer hangs over a sleeping farm,

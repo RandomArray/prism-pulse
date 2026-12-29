@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "cloud-dragon",
+  "title": "Cloud Dragon / Legend",
+  "kind": "python",
+  "knobs": ["Flight", "Clouds", "Hue", "Glow"],
+  "abilities": ["Dragon Fire", "Thunderstorm", "Golden Scales"],
+  "scale": 0.5,
+  "bloom": true,
+  "trails": false
+}
