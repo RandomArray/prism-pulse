@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "spiral-gallery",
+  "title": "Spiral Gallery",
+  "kind": "python",
+  "knobs": ["Zoom", "Relief", "Hue", "Lamplight"],
+  "abilities": ["Unwind", "Whirlpool", "Gilding"],
+  "scale": 0.9,
+  "bloom": true,
+  "trails": false
+}

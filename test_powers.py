@@ -141,7 +141,8 @@ def load_visual(name):
 class SteadyCameraTests(unittest.TestCase):
     def test_music_never_moves_the_camera(self):
         for name in ("event-horizon", "labyrinth", "mandelbulb-titan", "hyperbolic-halls", "synapse-forest",
-                     "polytope-120", "infinite-library", "clockwork-canyon", "murmuration"):
+                     "polytope-120", "infinite-library", "clockwork-canyon", "murmuration",
+                     "cylinder-world", "lighthouse-storm", "singing-sand", "bubble-universe"):
             with self.subTest(preset=name):
                 self.check(load_visual(name))
 
@@ -193,6 +194,30 @@ class GeometryTests(unittest.TestCase):
         self.assertTrue((np.bincount(edges.ravel()) == 4).all())
         rings = corners[faces]
         np.testing.assert_allclose(np.linalg.norm(rings - np.roll(rings, 1, axis=1), axis=2), lengths[0])
+
+    def test_the_cylinder_ground_joins_up_all_around(self):
+        ground = load_visual("cylinder-world").land(2, 256)
+        self.assertTrue(np.isfinite(ground).all())
+        for axis in (0, 1):
+            steps = np.abs(np.diff(ground[..., 0], axis=axis, append=ground[..., 0].take([0], axis)))
+            seam = steps.take(-1, axis)
+            self.assertLess(seam.mean(), 2 * steps.mean())
+        self.assertGreaterEqual(ground[..., 1:].min(), 0.)
+        self.assertGreater(ground[..., 2].max(), .1)
+        self.assertGreater(ground[..., 3].max(), .5)
+
+    def test_the_camera_never_enters_a_bubble(self):
+        module = load_visual("bubble-universe")
+        for seed in (.05, .42, .9):
+            scene = module.create(mock.MagicMock(), None)
+            scene.key = seed
+            scene._begin(seed)
+            for i in range(600):
+                scene.age, scene.s = i * .5, i * .2
+                eye = scene.camera()[0]
+                places = scene._places(eye)
+                gap = np.linalg.norm(places[:, :3] - eye, axis=1) - places[:, 3]
+                self.assertGreater(gap.min(), .03)
 
     def test_neurons_grow_without_gaps(self):
         rows = load_visual("synapse-forest").grow(np.random.default_rng(3))
@@ -263,7 +288,7 @@ class SceneAbilityTests(unittest.TestCase):
         catalog = discover([])
         self.assertIsNone(catalog["wormhole"].abilities)
         declared = [p for p in catalog.values() if p.abilities and p.kind != "world"]
-        self.assertGreaterEqual(len(declared), 21)
+        self.assertGreaterEqual(len(declared), 26)
         for preset in declared:
             code = preset.path.read_text(encoding="utf-8")
             for index, axis in enumerate("xyz"):

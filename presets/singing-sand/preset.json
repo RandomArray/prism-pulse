@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "singing-sand",
+  "title": "Singing Sand",
+  "kind": "python",
+  "knobs": ["Settling", "Grain Size", "Hue", "Glow"],
+  "abilities": ["Levitate", "Rainbow Sand", "New Figure"],
+  "scale": 1.0,
+  "bloom": true,
+  "trails": false
+}
