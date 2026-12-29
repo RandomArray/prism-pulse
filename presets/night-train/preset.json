@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "night-train",
+  "title": "Night Train / Viaduct",
+  "kind": "python",
+  "knobs": ["Speed", "Fog", "Hue", "Moonlight"],
+  "abilities": ["Full Steam", "Northern Lights", "Snowfall"],
+  "scale": 0.5,
+  "bloom": true,
+  "trails": false
+}

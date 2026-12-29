@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "ghost-ship",
+  "title": "Ghost Ship / Legend",
+  "kind": "python",
+  "knobs": ["Drift", "Swell", "Hue", "Moonlight"],
+  "abilities": ["Spectral Sails", "Lightning", "Kraken"],
+  "scale": 0.45,
+  "bloom": true,
+  "trails": false
+}

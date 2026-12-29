@@ -1,9 +1,11 @@
 # Prism Pulse
 
 Prism Pulse is a standalone, MilkDrop-inspired music visualizer for Windows.
-Mix 78 audio-reactive scenes with 12 transition styles using the keyboard,
+Mix 83 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
+
+![A ghost ship, a magnetar, a fractal citadel, a night train and walking colossi](preview/Giants-and-Ghosts.png)
 
 ![A cloud dragon, a sunken city, a total eclipse, a sphere cathedral, a rocket and the trench run](preview/Sky-and-Legend.png)
 
@@ -113,7 +115,7 @@ After restarting Chrome, look up its new process ID before launching again.
 The HUD names the current abilities and effects. With the HUD hidden, a short
 notice confirms each action unless you started with `--clean`.
 
-- **Abilities**: 64 scenes have their own, listed below. The others use
+- **Abilities**: 69 scenes have their own, listed below. The others use
   Shockwave, Starburst and Time Surge.
 - **Lenses**: mirror, kaleido, droste, planet, liquid, crystal, slices and prism.
 - **Looks**: ember, abyss, noir, acid, hologram, etching and dream.
@@ -226,6 +228,16 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
   then begins a new approach. Music only touches the light: each frequency warms
   its own orbit, kicks send soft echoes across the disk and highs stir the stars.
   (Polar Jets, Star Feast, Plunge)
+- **Colossi** (`colossi`): walking machines taller than towers stride out of the
+  morning mist. (Searchlights, Heat Ray, War Horn)
+- **Night Train** (`night-train`): a steam express crosses a stone viaduct above
+  a valley of fog. (Full Steam, Northern Lights, Snowfall)
+- **Ghost Ship** (`ghost-ship`): a tattered galleon sails a moonlit sea that
+  glows in its wake. (Spectral Sails, Lightning, Kraken)
+- **Fractal Citadel** (`fractal-citadel`): on a floating rock, every tower grows
+  four smaller towers. (City Lights, Molten Heart, Unfold)
+- **Magnetar** (`magnetar`): a dead star spins inside the glowing loops of its
+  magnetic field. (Twin Beams, Starquake, Magnetic Storm)
 - **Cloud Dragon** (`cloud-dragon`): a dragon as long as a river chases a
   burning pearl through evening clouds. (Dragon Fire, Thunderstorm, Golden Scales)
 - **Sunken City** (`sunken-city`): a marble temple on the sea floor, with a

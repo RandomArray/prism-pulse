@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "magnetar",
+  "title": "Magnetar / Neutron Star",
+  "kind": "python",
+  "knobs": ["Spin", "Field", "Hue", "Glow"],
+  "abilities": ["Twin Beams", "Starquake", "Magnetic Storm"],
+  "scale": 0.55,
+  "bloom": true,
+  "trails": false
+}
