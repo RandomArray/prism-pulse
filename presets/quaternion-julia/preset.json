@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "id": "quaternion-julia",
+  "title": "Quaternion Julia / 4D",
+  "kind": "shader",
+  "trails": false,
+  "bloom": true,
+  "knobs": ["W Slice", "Morph", "Hue", "Glow"]
+}

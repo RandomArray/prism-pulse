@@ -1,0 +1,7 @@
+{
+  "api": 1,
+  "id": "hypercube",
+  "title": "Hyperwire / 4D",
+  "kind": "python",
+  "knobs": ["4D Spin", "Wire Width", "Hue", "Chase"]
+}

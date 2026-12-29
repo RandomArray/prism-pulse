@@ -1,0 +1,10 @@
+{
+  "api": 1,
+  "id": "event-horizon",
+  "title": "Event Horizon / 3D",
+  "kind": "shader",
+  "trails": false,
+  "bloom": true,
+  "knobs": ["Orbit", "Disk Size", "Hue", "Lensing"],
+  "scale": 0.64
+}

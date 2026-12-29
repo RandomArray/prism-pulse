@@ -1,0 +1,14 @@
+{
+  "api": 1,
+  "id": "sky-islands",
+  "title": "Sky Islands / World",
+  "kind": "world",
+  "knobs": [
+    "Speed",
+    "Swing",
+    "Hue",
+    "Glow"
+  ],
+  "trails": false,
+  "bloom": true
+}

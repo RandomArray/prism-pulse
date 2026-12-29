@@ -1,0 +1,10 @@
+{
+  "api": 1,
+  "id": "tidal-orbit",
+  "title": "Tidal Orbit / 3D",
+  "kind": "shader",
+  "knobs": ["Swell", "Ring tilt", "Dusk", "Wind"],
+  "scale": 0.86,
+  "bloom": true,
+  "trails": false
+}

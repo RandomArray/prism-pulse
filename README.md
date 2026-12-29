@@ -1,0 +1,244 @@
+# Prism Pulse
+
+Prism Pulse is a standalone, MilkDrop-inspired music visualizer for Windows.
+Mix 20 audio-reactive scenes with 12 transition styles using the keyboard,
+a MIDI controller, or automatic changes timed to the music.
+
+![Six Prism Pulse scenes, including Neon City, River Run and Sky Islands](preview/Worlds.png)
+
+[3D worlds](preview/Prism-Pulse.mp4) · [Live transitions](preview/Groove-Mix.mp4) · [Three new scenes](preview/New-Scenes.mp4)
+
+The previews are silent. For live visuals, play music in another app. Prism
+Pulse analyzes the default Windows playback device locally through WASAPI
+loopback. It leaves playback alone and never saves or uploads the audio.
+
+## Run from PowerShell
+
+Requires Python 3.12, Windows, and an OpenGL 3.3-capable GPU/driver.
+
+```powershell
+git clone https://github.com/RandomArray/prism-pulse.git
+Set-Location prism-pulse
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python main.py
+```
+
+Prism Pulse opens fullscreen with the HUD and meters hidden. Press **?**
+(Shift + /) for the keyboard controls. Press **?** again or **Esc** to close help.
+Use **H** for the HUD and **M** for the live meters. They toggle independently.
+Use `--windowed` for a resizable preview or `--display 1` for the second display.
+Use `--demo` to try the graphics and beat tracker without playing any sound.
+`--seed 42` repeats the generated scene sequence. If you change playback
+devices while running, restart Prism Pulse to capture the new default.
+
+### Live audio check
+
+Start with `--monitor` or press **M**. Tempo and pitch bars show confidence.
+Kick, snare and hi-hat bars follow attacks. Sub measures sustained energy
+around 24–65 Hz. A dash means the tempo or pitch estimate is uncertain.
+These are estimates from the mix and can respond to overlapping instruments.
+
+If the speaker feed loses deep bass, use the optional Windows app input.
+For Chrome, run the following in the project environment while music plays.
+
+```powershell
+.\.venv\Scripts\python -m pip install proc-tap==1.1.1
+$browser = Get-Process -Name chrome | Where-Object MainWindowTitle | Select-Object -First 1
+.\.venv\Scripts\python main.py --audio-pid $browser.Id
+```
+
+This listens to the browser process tree, including other playing tabs.
+After restarting Chrome, look up its new process ID before launching again.
+
+## Keyboard controls
+
+| Key | Action |
+| --- | --- |
+| Left / Right | Browse the preset cue without changing the output |
+| Enter | Take the cue on the next bar downbeat, or immediately with no tempo lock |
+| P | Take the cue at the start of the next predicted phrase (next bar if phrases aren't learned yet) |
+| Space | Take the cue immediately, or shuffle to another preset |
+| A | Toggle automatic preset changes |
+| T | Cycle transition styles for the next take, starting with Auto, Fade and Morph |
+| B | Blackout toggle; audio, animations, and cueing keep running |
+| 1-4, then - / = | Select and adjust a preset macro |
+| F5 | Reload the current preset's code; keep the old version if the new one fails to load |
+| ? | Open or close keyboard help. Esc also closes help |
+| H | Toggle the performance HUD |
+| M | Toggle live audio meters |
+| F11 | Switch between fullscreen and a resizable window |
+| G | Toggle reduced motion and disable feedback trails and beat pulses |
+| Esc / Q | Quit |
+
+**Photosensitivity warning:** The visualizer uses bright colors, motion, and
+rapid changes. `--gentle` starts with reduced motion and no feedback trails or
+beat pulses, but is not a guarantee against photosensitive reactions.
+
+## Fly the worlds
+
+Try a silent, repeatable flight through the laser arena.
+
+```powershell
+.\.venv\Scripts\python main.py --demo --windowed --preset laser-foundry --seed 42 --clean --hold
+```
+
+| World | What to watch for |
+| --- | --- |
+| `laser-foundry` | Fly a figure eight through 112 sweeping beams, past a suspended gyroscope and walls of spectrum LEDs. |
+| `neon-city` | Fly under skybridges past neon venue signs with trim that follows the hi-hats. |
+| `river-run` | Skim rippling reflections, crystal banks and glowing faults in a shadowed canyon. |
+| `sky-islands` | Bank through gates among forested basalt islands above a moving cloud deck. |
+| `gateway-run` | Race past glass spires and segmented portals under a ringed planet on a hand-built course. |
+
+Press **C** to cut to another shot or **V** to toggle the automatic director.
+**R** rerolls the active preset. A fixed world such as Gateway Run keeps its
+course. Worlds use the four macros for speed, swing, hue and glow.
+In Prism Worlds they control object scale, swing, hue and glow.
+
+| World camera controls | Action |
+| --- | --- |
+| F or right mouse drag | Enter free flight. Drag to look around. F or Esc returns to the track. |
+| W A S D, Q / E, Shift | Move, descend / ascend, boost while flying |
+| [ / ] or mouse wheel | Change field of view |
+| Comma, period, slash | Slow down, speed up and reverse on the track |
+| Page Up / Page Down | Raise or lower the camera |
+| 9 / 0 | Roll left or right |
+| Home | Restore camera settings and return to the track |
+
+## Live setup
+
+```powershell
+.\.venv\Scripts\python main.py --list-presets
+.\.venv\Scripts\python main.py --demo --windowed --preset hypercube --hold
+.\.venv\Scripts\python main.py --display 1 --preset glass-reactor --clean --hold --transition 0.8
+```
+
+Scene names and BPM appear only in the optional overlays. Use `--hud` and
+`--monitor` to start with either or both visible. `--clean` keeps both hidden.
+`--hold` leaves changes
+to the performer. The default mix takes about two beats (0.68-1.6 seconds)
+or 1.15 seconds without a tempo lock. Set `--transition 0` to hard-cut, or
+`--transition 1.5` for a fixed duration.
+`--render-scale 0.75` renders presets at a lower internal resolution for
+slower GPUs.
+Use `--list-midi` to locate a device and `--midi ID` to enable it. On any MIDI
+channel, note-on numbers **60-66** map to left, right, bar cue, take now,
+blackout, auto, and phrase cue. **CC 1-4** are absolute macro values. Notes **67-70** step the camera,
+toggle the director, reroll and toggle free flight. Note **71** cycles mix styles. **CC 5-8** adjust field of
+view, speed, camera height and roll. A set can
+be performed with either the keyboard or the MIDI input.
+
+## Mixing scenes
+
+[Watch the silent transition demo](preview/Groove-Mix.mp4) or start with
+`--demo --preset prism-worlds --hold` and press **R** to move the meshes
+between layouts. Press **Space** to take a different preset. The outgoing
+preset continues to animate at reduced resolution during a blend. A second
+take mid-blend starts with the last visible composite.
+
+Auto weighs the two scenes, current musical accents and phrase position,
+and skips the four most recent automatic effects. Choose a favorite using
+**T**, MIDI note **71** or `--transition-style morph`. The available styles
+are `auto`, `fade`, `morph`, `iris`, `ribbon`, `prism`, `vortex`, `curtain`,
+`luma`, `wave`, `shards`, `spiral` and `weave`. Morph bends the two images
+using their contours. For Prism Worlds rerolls, Auto and Morph interpolate
+the actual 3D layouts. Gentle mode uses a plain fade.
+
+## Included presets
+
+[Watch the 24-second silent preview of the three new scenes](preview/New-Scenes.mp4).
+Press **H** to see the cue, use **Left / Right** to browse and press
+**Space** to take the scene. Press **A** to pause automatic changes.
+
+- **Tidal Orbit** (`tidal-orbit`) skims a dark ocean under a ringed planet.
+  Sub-bass lifts the waves, pitch shifts the sky color and hi-hats sparkle
+  across the water. Adjust swell, ring tilt, dusk and wind with macros 1–4.
+- **Aurelia Drift** (`aurelia-drift`) follows twelve translucent jellyfish.
+  Their bells flex with the low end, the current bends their tentacles and
+  hi-hats light up the plankton. Adjust current, tendrils, iridescence and radiance.
+- **Mercury Choir** (`mercury-choir`) suspends liquid metal inside a circular
+  spectrum display. Ten bands pull droplets apart, snares thicken them and
+  kicks ripple their reflections. Adjust separation, viscosity, alloy and halo.
+- **Prism Worlds**: orbital arrays, cathedrals, tunnels, gardens, and lattices
+  with procedurally placed cubes, diamonds, rings, and trefoil sculptures.
+- **Vector Bloom**: a 2D oscilloscope and kaleidoscope that folds the live
+  frequency spectrum into its outline.
+- **Glass Reactor**: an analytic 3D reflection/refraction shader with a
+  spinning cube, a spectral sky, and recursive echoes.
+- **Hyperwire**: a tesseract rotated through true 4D planes and projected
+  into 3D and onto the screen. Beat phase chases down its 32 edges.
+- **Liquid Feedback**: MilkDrop-style warped feedback with a circular
+  oscilloscope, beat shockwaves, and a spectrum horizon.
+- **Quaternion Julia**: a raymarched 3D slice through a 4D fractal. The music
+  steers its Julia constant, and a macro moves the slice through the fourth
+  dimension.
+- **Spectrum Stage**: a 3D OBJ model over a ring of 96 GPU spectrum bars
+  mirrored in the stage floor.
+- **Wormhole**: flight down a curving polygonal tunnel. Rings pass the camera
+  on every beat, and the walls stretch into warp streaks before each phrase change.
+- **Event Horizon**: a black hole that gravitationally lenses a starfield and
+  a spectrum-lit accretion disk; the camera falls inward toward each drop.
+- **Kaleido Cathedral**: flight through folded kaleidoscopic fractal
+  architecture whose gaps glow with the spectrum.
+- **Cube Void**: an endless, twisting lattice of tumbling cubes, each tuned to
+  its own frequency.
+- **Gyroid Cavern**: flight through an organic triply-periodic surface with
+  veins of light that pulse on the beat.
+
+Except for fixed worlds, each take re-rolls the preset seed, so tunnel shapes, fractal folds, and
+palettes differ each time they come up.
+
+## How it reacts
+
+The tracker compares repeating accents separately in the low, middle and
+high bands across beats, backbeats and bars. It looks for 60-195 BPM by
+default. A 172 BPM break can also settle at 86 BPM. Once the tracker locks,
+it uses both tempos to keep the original pulse in sync. Changes in drum
+accents alone won't double or halve the visual beat count. After a brief
+breakdown the tracker can resume at the previous tempo and pick up the new
+beat position. After eight seconds without a supported tempo, it starts
+fresh. Kick, snare and hi-hat
+accents still follow individual hits between beats. If you want a specific
+range, use `--tempo-range 70 105` for a slower pulse or `--tempo-range 155 190`
+for a faster one. Bar and phrase cues default to four beats per bar.
+Set `--beats-per-bar 3` for triples or specify another count from 2 to 12.
+
+Beats ease the visuals into swings and new shapes. A longer analysis window
+follows sustained sub-bass and estimates a dominant pitched note. The
+melody estimate can follow another instrument in a dense mix. Its influence
+fades as confidence falls. The signals are estimates from the stereo mix.
+
+Once the tempo locks, Prism Pulse also follows the song structure. It finds
+bar downbeats from the heaviest recurring kick and compares the tone color
+of the eight beats before and after every beat. Arrangement changes, such as
+drums dropping out, a breakdown, or a new bassline, show up as peaks. Those
+peaks are folded onto a 4- or 8-bar cycle, so recurring phrase boundaries build
+evidence and the next one can be predicted. The HUD shows the bar position and
+a "Phrase in N" countdown once the prediction is confident.
+
+In auto mode, presets change on the downbeat of a predicted phrase, usually
+every 8 bars and at least 8 seconds apart. While phrases are still being
+learned (typically within the first three phrases), auto mode changes on a bar
+downbeat after at least eight bars and 12 seconds. Without a tempo lock it changes on a timer.
+Presets can also use the phrase position to build up toward each change.
+
+## Make your own visuals
+
+Create a pack with a two-file GLSL preset, or build a Python/ModernGL preset
+with meshes, text, models, textures, and custom render passes. Scaffold one
+and start editing; saved changes appear live:
+
+```powershell
+.\.venv\Scripts\python main.py --new-preset my-visual --preset-dir .\my-packs
+.\.venv\Scripts\python main.py --demo --windowed --hold --preset-dir .\my-packs --preset my-visual
+```
+
+Read the [preset authoring guide](PRESETS.md) for the frame data, the `kit`
+helpers for models, text, and N-D geometry, and the examples. Use
+`--preset-dir` to load packs without changing the application, and
+`--no-watch` to turn off automatic reload during a show.
+
+Run the automated tests with `.\.venv\Scripts\python -m unittest discover`.
+To check every preset on the actual GPU, run
+`.\.venv\Scripts\python smoke_gl.py` from a desktop session.

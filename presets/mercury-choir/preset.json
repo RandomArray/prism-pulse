@@ -1,0 +1,10 @@
+{
+  "api": 1,
+  "id": "mercury-choir",
+  "title": "Mercury Choir / 3D",
+  "kind": "shader",
+  "knobs": ["Separation", "Viscosity", "Alloy", "Halo"],
+  "scale": 0.78,
+  "bloom": true,
+  "trails": false
+}

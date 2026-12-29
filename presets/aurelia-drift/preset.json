@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "id": "aurelia-drift",
+  "title": "Aurelia Drift / 3D",
+  "kind": "python",
+  "knobs": ["Current", "Tendrils", "Iridescence", "Radiance"],
+  "bloom": true,
+  "trails": false
+}

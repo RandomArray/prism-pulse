@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "id": "vector-bloom",
+  "title": "Vector Bloom",
+  "kind": "shader",
+  "trails": false,
+  "bloom": true,
+  "knobs": ["Folds", "Focus", "Hue", "Echo"]
+}

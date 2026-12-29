@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "id": "laser-foundry",
+  "title": "Laser Foundry / World",
+  "kind": "world",
+  "knobs": ["Speed", "Swing", "Hue", "Glow"],
+  "trails": false,
+  "bloom": true
+}

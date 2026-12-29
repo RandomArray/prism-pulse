@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "id": "gyroid-cavern",
+  "title": "Gyroid Cavern / 3D",
+  "kind": "shader",
+  "trails": false,
+  "bloom": true,
+  "knobs": ["Scale", "Thickness", "Hue", "Speed"]
+}

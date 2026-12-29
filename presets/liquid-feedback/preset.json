@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "id": "liquid-feedback",
+  "title": "Liquid Feedback / 2D",
+  "kind": "shader",
+  "trails": false,
+  "bloom": true,
+  "knobs": ["Zoom", "Twist", "Hue", "Persistence"]
+}

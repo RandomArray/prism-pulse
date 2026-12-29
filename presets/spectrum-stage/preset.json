@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "id": "spectrum-stage",
+  "title": "Spectrum Stage / 3D",
+  "kind": "python",
+  "trails": false,
+  "bloom": true,
+  "knobs": ["Bar Height", "Camera", "Hue", "Model Size"]
+}

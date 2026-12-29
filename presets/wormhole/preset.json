@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "id": "wormhole",
+  "title": "Wormhole / 3D",
+  "kind": "shader",
+  "trails": false,
+  "bloom": true,
+  "knobs": ["Speed", "Twist", "Hue", "Warp"]
+}
