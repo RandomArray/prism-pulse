@@ -1,9 +1,11 @@
 # Prism Pulse
 
 Prism Pulse is a standalone, MilkDrop-inspired music visualizer for Windows.
-Mix 46 audio-reactive scenes with 12 transition styles using the keyboard,
+Mix 47 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
+
+![The tesseract: one home library repeated through time](preview/Tesseract.png)
 
 ![The bubble universe, cylinder world, lighthouse, spiral gallery and singing sand](preview/Wonders.png)
 
@@ -98,7 +100,7 @@ After restarting Chrome, look up its new process ID before launching again.
 The HUD names the current abilities and effects. With the HUD hidden, a short
 notice confirms each action unless you started with `--clean`.
 
-- **Abilities**: 32 scenes have their own, listed below. The others use
+- **Abilities**: 33 scenes have their own, listed below. The others use
   Shockwave, Starburst and Time Surge.
 - **Lenses**: mirror, kaleido, droste, planet, liquid, crystal, slices and prism.
 - **Looks**: ember, abyss, noir, acid, hologram, etching and dream.
@@ -211,6 +213,10 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
   then begins a new approach. Music only touches the light: each frequency warms
   its own orbit, kicks send soft echoes across the disk and highs stir the stars.
   (Polar Jets, Star Feast, Plunge)
+- **Tesseract Library** (`tesseract-library`): one small home library repeats
+  forever along every axis, with a different moment in each room. Shelves and
+  walls stretch into bars of time, and strings tie the moments together. (Pluck
+  the Strings, Cube Within Cube, Every Moment)
 - **Bubble Universe** (`bubble-universe`): giant soap bubbles colored by real
   thin-film interference, with galaxies, ringed planets and suns inside.
   (Rainbow Tide, Shimmer, Inner Worlds)
