@@ -144,7 +144,8 @@ class SteadyCameraTests(unittest.TestCase):
         for name in ("event-horizon", "labyrinth", "mandelbulb-titan", "hyperbolic-halls", "synapse-forest",
                      "polytope-120", "infinite-library", "clockwork-canyon", "murmuration",
                      "cylinder-world", "lighthouse-storm", "singing-sand", "bubble-universe",
-                     "tesseract-library"):
+                     "tesseract-library", "living-sun", "rose-window", "world-tree",
+                     "ringed-giant", "volcano-night", "balloon-dawn", "ice-crystal"):
             with self.subTest(preset=name):
                 self.check(load_visual(name))
 
@@ -166,6 +167,63 @@ class SteadyCameraTests(unittest.TestCase):
 
 
 class GeometryTests(unittest.TestCase):
+    def test_koi_swim_smoothly_and_never_empty_the_pond(self):
+        module = load_visual("koi-pond")
+        for dance in (0., 1.):
+            with mock.patch.object(module.kit, "Resources"):
+                scene = module.create(mock.MagicMock(), None)
+            frame = SimpleNamespace(time=0., seed=.3, knobs=(1.,) * 4, powers=(0., dance, 0.), bands=(0.,) * 3, kick=0.,
+                                    snare=0., hat=0., sub=0., melody=0.)
+            before = None
+            for i in range(3600):
+                frame.time = i / 30
+                scene._travel(frame)
+                if before is not None:
+                    self.assertLess(np.linalg.norm(scene.place - before, axis=1).max(), .05)
+                before = scene.place.copy()
+                # Fish may leave the picture for a while, but the pond never empties and they all come back.
+                away = np.abs(scene.place - scene.pan())
+                self.assertGreaterEqual((away < [1.9, 1.1]).all(axis=1).sum(), 5)
+                self.assertLess(away.max(), 5.)
+
+    def test_balloons_only_change_size_out_of_sight(self):
+        module = load_visual("balloon-dawn")
+        with mock.patch.object(module.kit, "Resources"):
+            scene = module.create(mock.MagicMock(), None)
+        frame = SimpleNamespace(time=0., seed=.3, knobs=(.5,) * 4, powers=(0.,) * 3, bands=(0.,) * 3, kick=0., snare=0.,
+                                hat=0., sub=0., melody=0.)
+        scene._travel(frame)
+        full = .85 + .4 * scene.spread[:, 3]
+        for s in np.linspace(0, 400, 900):
+            scene.s = s
+            eye, _, _, forward = scene.camera()
+            fleet = scene.fleet()
+            depth = (fleet[:, :3] - eye) @ forward
+            near = (depth > .5) & (depth < 22) & (fleet[:, 3] > 0)
+            np.testing.assert_allclose(fleet[near, 3], full[near])
+            # None of them runs into the camera.
+            flying = fleet[:, 3] > .5
+            self.assertGreater((np.linalg.norm(fleet[flying, :3] - eye, axis=1) - fleet[flying, 3]).min(), 0.)
+
+    def test_every_snowflake_fits_the_lens(self):
+        module = load_visual("ice-crystal")
+        for seed in np.linspace(0, .99, 40):
+            plan, core = module.design(seed)
+            self.assertTrue(np.isfinite(plan).all() and (plan >= 0).all())
+            self.assertLess((plan[:, 0] + plan[:, 1] * .5).max(), 1.2)
+            self.assertEqual(len(core), 4)
+
+    def test_world_trees_fit_their_buffers_and_carry_their_leaves(self):
+        module = load_visual("world-tree")
+        for seed in np.linspace(0., .99, 12):
+            pieces, leaves = module.grow(seed)
+            self.assertLess(len(pieces), module.PIECES)
+            self.assertEqual(leaves.shape, (module.LEAVES, 9))
+            self.assertTrue(np.isfinite(pieces).all() and np.isfinite(leaves).all())
+            # Every branch starts where another one passes, apart from the trunk and the roots.
+            ends = {tuple(point) for point in pieces[:, 3:6]}
+            self.assertTrue(all(tuple(point) in ends for point in pieces[pieces[:, 8] > 0, :3]))
+
     def test_every_maze_is_solved_through_open_rooms(self):
         module = load_visual("labyrinth")
         for seed in range(12):
@@ -303,7 +361,7 @@ class SceneAbilityTests(unittest.TestCase):
         catalog = discover([])
         self.assertIsNone(catalog["wormhole"].abilities)
         declared = [p for p in catalog.values() if p.abilities and p.kind != "world"]
-        self.assertGreaterEqual(len(declared), 27)
+        self.assertGreaterEqual(len(declared), 37)
         for preset in declared:
             code = preset.path.read_text(encoding="utf-8")
             for index, axis in enumerate("xyz"):

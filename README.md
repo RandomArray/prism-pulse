@@ -1,9 +1,13 @@
 # Prism Pulse
 
 Prism Pulse is a standalone, MilkDrop-inspired music visualizer for Windows.
-Mix 47 audio-reactive scenes with 12 transition styles using the keyboard,
+Mix 57 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
+
+![A ringed planet, a volcano, a koi pond, hot-air balloons and a snowflake](preview/Earth-and-Sky.png)
+
+![An eclipse, a rose window, the world tree, a rainy city and a paper valley](preview/Light-and-Legend.png)
 
 ![The tesseract: one home library repeated through time](preview/Tesseract.png)
 
@@ -66,10 +70,11 @@ After restarting Chrome, look up its new process ID before launching again.
 
 | Key | Action |
 | --- | --- |
+| Tab | Open the scene browser: type to search, move with the arrows or mouse, and press Enter or click to play. F2 or a right-click marks a favorite; F3 shows only favorites |
 | Left / Right | Browse the preset cue without changing the output |
 | Enter | Take the cue on the next bar downbeat, or immediately with no tempo lock |
 | P | Take the cue at the start of the next predicted phrase (next bar if phrases aren't learned yet) |
-| Space | Take the cue immediately, or shuffle to another preset |
+| Space | Take the cue immediately, or shuffle to another preset. With favorites marked, shuffling and automatic changes stay among them |
 | A | Toggle automatic preset changes |
 | T | Cycle transition styles for the next take, starting with Auto, Fade and Morph |
 | B | Blackout toggle; audio, animations, and cueing keep running |
@@ -100,7 +105,7 @@ After restarting Chrome, look up its new process ID before launching again.
 The HUD names the current abilities and effects. With the HUD hidden, a short
 notice confirms each action unless you started with `--clean`.
 
-- **Abilities**: 33 scenes have their own, listed below. The others use
+- **Abilities**: 43 scenes have their own, listed below. The others use
   Shockwave, Starburst and Time Surge.
 - **Lenses**: mirror, kaleido, droste, planet, liquid, crystal, slices and prism.
 - **Looks**: ember, abyss, noir, acid, hologram, etching and dream.
@@ -213,6 +218,28 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
   then begins a new approach. Music only touches the light: each frequency warms
   its own orbit, kicks send soft echoes across the disk and highs stir the stars.
   (Polar Jets, Star Feast, Plunge)
+- **Ringed Giant** (`ringed-giant`): skim the icy rings of a gas giant and sink
+  through them to the other side. (Aurora Crown, Ring Waves, Comet Rain)
+- **Volcano Night** (`volcano-night`): lava rivers run down an island volcano
+  into a dark sea. (Eruption, Ash Lightning, Lava Flood)
+- **Koi Pond** (`koi-pond`): koi glide between lotus leaves over sunlit
+  pebbles. (Raindrops, Koi Dance, Lotus Bloom)
+- **Balloon Dawn** (`balloon-dawn`): drift with hot-air balloons over misty
+  valleys. (All Burners, Balloon Fiesta, Night Glow)
+- **Ice Crystal** (`ice-crystal`): a snowflake grows under a macro lens. Every
+  seed is a new design. (Grow Again, Rainbow Fire, Snowfall)
+- **Living Sun** (`living-sun`): close orbit around a boiling star with
+  sunspots, magnetic loops and a feathery corona. (Solar Flare, Magnetic Storm,
+  Total Eclipse)
+- **Rose Window** (`rose-window`): stained glass pours colored light down a
+  cathedral and across its marble floor. (Turn the Rose, Sunburst, Thousand
+  Candles)
+- **World Tree** (`world-tree`): a glowing tree on a mirror-still lake. Every
+  seed grows a different tree. (Turn the Season, Great Gust, Awakening)
+- **Rainy Window** (`rainy-window`): city lights through wet glass, bent by
+  every drop. (Downpour, Lightning, Clear the Glass)
+- **Paper Lanterns** (`paper-lanterns`): a moonlit valley cut from layers of
+  paper and lit from behind. (Crane Flight, Sky Lanterns, First Snow)
 - **Tesseract Library** (`tesseract-library`): one small home library repeats
   forever along every axis, with a different moment in each room. Shelves and
   walls stretch into bars of time, and strings tie the moments together. (Pluck

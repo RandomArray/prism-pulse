@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "koi-pond",
+  "title": "Koi Pond / Lotus",
+  "kind": "python",
+  "knobs": ["Drift", "Ripples", "Hue", "Sunlight"],
+  "abilities": ["Raindrops", "Koi Dance", "Lotus Bloom"],
+  "scale": 0.6,
+  "bloom": true,
+  "trails": false
+}

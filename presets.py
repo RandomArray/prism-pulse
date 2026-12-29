@@ -262,6 +262,7 @@ class Deck:
         self.bag = []
         self.queued = None
         self.armed = False
+        self.favorites = set()      # when any are set, shuffling stays among them
 
     def cue(self, active, offset):
         keys = tuple(self.catalog)
@@ -277,8 +278,10 @@ class Deck:
                 return key
             return None
         if requested or auto_due:
+            pool = [key for key in self.catalog if key in self.favorites] or list(self.catalog)
+            self.bag = [key for key in self.bag if key in pool]
             if not self.bag:
-                self.bag = list(self.catalog)
+                self.bag = pool
                 self.random.shuffle(self.bag)
             if len(self.bag) > 1 and self.bag[-1] == active:
                 self.bag[0], self.bag[-1] = self.bag[-1], self.bag[0]
