@@ -39,8 +39,9 @@ class GalleryTests(unittest.TestCase):
     def test_typing_finds_scenes_by_title_and_ability(self):
         for letter in "total ecl":
             press(self.gallery, ord(letter), letter)
-        self.assertEqual(self.gallery.shown, ["living-sun"])
-        self.assertEqual(press(self.gallery, pg.K_RETURN), "living-sun")
+        # One scene has the name, another has an ability called that. The name comes first.
+        self.assertEqual(self.gallery.shown, ["total-eclipse", "living-sun"])
+        self.assertEqual(press(self.gallery, pg.K_RETURN), "total-eclipse")
         self.assertFalse(self.gallery.open)
 
     def test_an_empty_search_result_is_harmless(self):

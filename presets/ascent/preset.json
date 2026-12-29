@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "ascent",
+  "title": "Ascent / Rocket",
+  "kind": "python",
+  "knobs": ["Speed", "Clouds", "Hue", "Thrust"],
+  "abilities": ["Full Thrust", "Stage Separation", "Edge of Space"],
+  "scale": 0.47,
+  "bloom": true,
+  "trails": false
+}
