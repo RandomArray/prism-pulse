@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "the-visitors",
+  "title": "The Visitors / Aliens",
+  "kind": "python",
+  "knobs": ["Drift", "Fog", "Hue", "Doorway"],
+  "abilities": ["Greeting", "Telepathy", "Starry Skin"],
+  "scale": 0.37,
+  "bloom": true,
+  "trails": false
+}

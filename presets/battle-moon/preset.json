@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "battle-moon",
+  "title": "Battle Moon / Station",
+  "kind": "python",
+  "knobs": ["Orbit", "City Lights", "Hue", "Sunlight"],
+  "abilities": ["Great Beam", "Fleet", "Open Hull"],
+  "scale": 0.8,
+  "bloom": true,
+  "trails": false
+}

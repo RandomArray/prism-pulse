@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "night-visit",
+  "title": "Night Visit / UFO",
+  "kind": "python",
+  "knobs": ["Drift", "Mist", "Hue", "Beam"],
+  "abilities": ["Abduction", "Crop Circles", "More Saucers"],
+  "scale": 0.37,
+  "bloom": true,
+  "trails": false
+}

@@ -1,9 +1,13 @@
 # Prism Pulse
 
 Prism Pulse is a standalone, MilkDrop-inspired music visualizer for Windows.
-Mix 62 audio-reactive scenes with 12 transition styles using the keyboard,
+Mix 73 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
+
+![A battlecruiser, a battle moon, a trench run, a mothership, a saucer over a farm and alien visitors](preview/Visitors-and-Warships.png)
+
+![Earth from orbit, a path of shrine gates, a diamond, the Hopf fibration, a supercell and city lights](preview/Deep-Wonders.png)
 
 ![Inside a breaking wave, a crystal cave, star pillars, a record groove, a kelp forest and the lighthouse](preview/Far-Horizons.png)
 
@@ -107,7 +111,7 @@ After restarting Chrome, look up its new process ID before launching again.
 The HUD names the current abilities and effects. With the HUD hidden, a short
 notice confirms each action unless you started with `--clean`.
 
-- **Abilities**: 48 scenes have their own, listed below. The others use
+- **Abilities**: 59 scenes have their own, listed below. The others use
   Shockwave, Starburst and Time Surge.
 - **Lenses**: mirror, kaleido, droste, planet, liquid, crystal, slices and prism.
 - **Looks**: ember, abyss, noir, acid, hologram, etching and dream.
@@ -220,6 +224,30 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
   then begins a new approach. Music only touches the light: each frequency warms
   its own orbit, kicks send soft echoes across the disk and highs stir the stars.
   (Polar Jets, Star Feast, Plunge)
+- **First Contact** (`first-contact`): a mothership as wide as a city plays your
+  music on its light panels. (Light Speech, Open the Gate, Scout Ships)
+- **Night Visit** (`night-visit`): a flying saucer hangs over a sleeping farm,
+  with its beam on the corn and one surprised cow. (Abduction, Crop Circles,
+  More Saucers)
+- **The Visitors** (`the-visitors`): five tall aliens wait in the mist before
+  their open ship. (Greeting, Telepathy, Starry Skin)
+- **Battlecruiser** (`battlecruiser`): a kilometers-long flagship and her escorts
+  pass a ringed world. (Main Battery, Shields, Jump)
+- **Battle Moon** (`battle-moon`): an armored station the size of a moon, with a
+  great dish that focuses its beam. (Great Beam, Fleet, Open Hull)
+- **Trench Run** (`trench-run`): low and fast down a canyon of machinery on the
+  station's surface. (Turbolasers, Wingmen, Afterburner)
+- **Blue Planet** (`blue-planet`): orbit a living planet through day, sunset,
+  city lights and aurora. (Aurora Storm, Meteor Shower, City Pulse)
+- **Thousand Gates** (`thousand-gates`): a night walk through vermilion shrine
+  gates, over wet stone and past lanterns. (Petal Storm, Fox Fire, Daybreak)
+- **Brilliant Cut** (`brilliant-cut`): a diamond with light traced through its
+  73 planes until it escapes as color. (Prism Burst, Ruby Heart, Diamond Rain)
+- **Hopf Fibration** (`hopf-fibration`): a four-dimensional sphere combed into
+  circles, every one linked with every other. (Through Infinity, Currents, One
+  Torus)
+- **Supercell** (`supercell`): a rotating storm hangs over the plains at sunset.
+  (Tornado, Sky Lightning, Golden Hour)
 - **Barrel Wave** (`barrel-wave`): ride inside a breaking wave, with the sun at
   the end of the tube. (Close the Barrel, Whitewater, Night Glow)
 - **Crystal Cave** (`crystal-cave`): drift between crystal beams as big as tree

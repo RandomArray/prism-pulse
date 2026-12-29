@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "hopf-fibration",
+  "title": "Hopf Fibration / 4D",
+  "kind": "python",
+  "knobs": ["Turn", "Thickness", "Hue", "Glow"],
+  "abilities": ["Through Infinity", "Currents", "One Torus"],
+  "scale": 1.0,
+  "bloom": true,
+  "trails": false
+}

@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "thousand-gates",
+  "title": "Thousand Gates / Shrine",
+  "kind": "python",
+  "knobs": ["Walk", "Mist", "Hue", "Lanterns"],
+  "abilities": ["Petal Storm", "Fox Fire", "Daybreak"],
+  "scale": 0.48,
+  "bloom": true,
+  "trails": false
+}

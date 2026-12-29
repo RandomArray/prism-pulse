@@ -6,8 +6,6 @@ import numpy as np
 
 import kit
 
-SIZE = 64       # the noise volume, which repeats seamlessly
-
 FRAGMENT = kit.FRAME_GLSL + kit.LISTEN_GLSL + """
 in vec2 uv;
 uniform vec3 eye, right, up, fwd;
@@ -66,18 +64,6 @@ void main() {
 """
 
 
-def volume(rng):
-    """Smooth noise that wraps in every direction, so a texture lookup replaces dozens of hashes."""
-    wave = np.fft.fftfreq(SIZE) * SIZE
-    x, y, z = np.meshgrid(wave, wave, wave, indexing="ij")
-    far = np.sqrt(x * x + y * y + z * z)
-    # Soft lumps of many sizes. A narrow band of sizes would look like fingerprints.
-    keep = np.exp(-(far / 9.) ** 2) * (far > 1.5)
-    noise = np.fft.ifftn(np.fft.fftn(rng.normal(size=(SIZE,) * 3)) * keep).real
-    noise = noise / noise.std()
-    return (np.clip(.5 + .2 * noise, 0, 1) * 255).astype("u1")
-
-
 class StarPillars:
     def __init__(self, ctx, folder):
         self.gl = kit.Resources(ctx)
@@ -86,8 +72,7 @@ class StarPillars:
         try:
             self.ears = kit.Listener(self.gl)
             self.view = self.gl.screen(FRAGMENT)
-            self.fog = self.gl.keep(ctx.texture3d((SIZE,) * 3, 1, volume(np.random.default_rng(3)).tobytes()))
-            self.fog.repeat_x = self.fog.repeat_y = self.fog.repeat_z = True
+            self.fog = kit.noise_volume(self.gl)
         except BaseException:
             self.release()
             raise
