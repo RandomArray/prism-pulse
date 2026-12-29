@@ -5,7 +5,7 @@
   "kind": "python",
   "knobs": ["Flight", "Clouds", "Hue", "Glow"],
   "abilities": ["Dragon Fire", "Thunderstorm", "Golden Scales"],
-  "scale": 0.5,
+  "scale": 0.42,
   "bloom": true,
   "trails": false
 }
