@@ -2,8 +2,10 @@
   "api": 1,
   "id": "gyroid-cavern",
   "title": "Gyroid Cavern / 3D",
-  "kind": "shader",
-  "trails": false,
+  "kind": "python",
+  "knobs": ["Scale", "Thickness", "Hue", "Speed"],
+  "abilities": ["Glowworm Bloom", "Fire Veins", "Daylight"],
+  "scale": 0.8,
   "bloom": true,
-  "knobs": ["Scale", "Thickness", "Hue", "Speed"]
+  "trails": false
 }

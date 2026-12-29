@@ -2,9 +2,10 @@
   "api": 1,
   "id": "tidal-orbit",
   "title": "Tidal Orbit / 3D",
-  "kind": "shader",
+  "kind": "python",
   "knobs": ["Swell", "Ring tilt", "Dusk", "Wind"],
-  "scale": 0.86,
+  "abilities": ["Great Swell", "Glowing Tide", "Nightfall"],
+  "scale": 0.85,
   "bloom": true,
   "trails": false
 }

@@ -2,8 +2,10 @@
   "api": 1,
   "id": "wormhole",
   "title": "Wormhole / 3D",
-  "kind": "shader",
-  "trails": false,
+  "kind": "python",
+  "knobs": ["Speed", "Twist", "Hue", "Warp"],
+  "abilities": ["Surge", "Star Rain", "Far Side"],
+  "scale": 0.62,
   "bloom": true,
-  "knobs": ["Speed", "Twist", "Hue", "Warp"]
+  "trails": false
 }

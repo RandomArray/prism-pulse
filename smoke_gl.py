@@ -20,7 +20,8 @@ from world import Worlds
 
 def check_rack(renderer, frame, audio, catalog):
     """Every lens, look and fusion must render, and each must change the picture."""
-    if not renderer.activate(catalog["tidal-orbit"], frame.seed) or not renderer.fuse(catalog["wormhole"], .7):
+    # Both scenes have no abilities of their own, so the host performs them.
+    if not renderer.activate(catalog["quaternion-julia"], frame.seed) or not renderer.fuse(catalog["mercury-choir"], .7):
         raise RuntimeError(renderer.error)
     renderer.rack = RackState()
     renderer.draw(frame, audio, None, 1., False)

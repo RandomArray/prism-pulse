@@ -2,9 +2,10 @@
   "api": 1,
   "id": "cube-void",
   "title": "Cube Void / 3D",
-  "kind": "shader",
-  "trails": false,
-  "bloom": true,
+  "kind": "python",
   "knobs": ["Twist", "Size", "Hue", "Speed"],
-  "scale": 0.7
+  "abilities": ["Assemble", "Core Light", "Shatter"],
+  "scale": 0.45,
+  "bloom": true,
+  "trails": false
 }

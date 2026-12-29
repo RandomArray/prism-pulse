@@ -3,7 +3,9 @@
   "id": "spectrum-stage",
   "title": "Spectrum Stage / 3D",
   "kind": "python",
-  "trails": false,
+  "knobs": ["Bar Height", "Camera", "Hue", "Model Size"],
+  "abilities": ["Laser Show", "Fountains of Fire", "Confetti"],
+  "scale": 0.82,
   "bloom": true,
-  "knobs": ["Bar Height", "Camera", "Hue", "Model Size"]
+  "trails": false
 }
