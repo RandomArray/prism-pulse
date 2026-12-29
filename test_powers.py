@@ -1,5 +1,6 @@
 import importlib.util
 import io
+import math
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -142,7 +143,8 @@ class SteadyCameraTests(unittest.TestCase):
     def test_music_never_moves_the_camera(self):
         for name in ("event-horizon", "labyrinth", "mandelbulb-titan", "hyperbolic-halls", "synapse-forest",
                      "polytope-120", "infinite-library", "clockwork-canyon", "murmuration",
-                     "cylinder-world", "lighthouse-storm", "singing-sand", "bubble-universe"):
+                     "cylinder-world", "lighthouse-storm", "singing-sand", "bubble-universe",
+                     "tesseract-library"):
             with self.subTest(preset=name):
                 self.check(load_visual(name))
 
@@ -219,6 +221,19 @@ class GeometryTests(unittest.TestCase):
                 gap = np.linalg.norm(places[:, :3] - eye, axis=1) - places[:, 3]
                 self.assertGreater(gap.min(), .03)
 
+    def test_the_tesseract_path_stays_clear_of_the_bars(self):
+        module = load_visual("tesseract-library")
+        scene = module.create(mock.MagicMock(), None)
+        scene._begin(.42)
+        for i in range(3000):
+            scene.s = i * .05
+            a = np.abs((scene._at(scene.s) + 2.) % 4. - 2.)
+            # Same bars and rails as the shader: center 1.31, half width .085 and .022.
+            across = [a[[1, 2]], a[[0, 2]], a[[0, 1]]]
+            bars = min(np.linalg.norm(np.maximum(np.abs(p - 1.31) - .085, 0.)) for p in across)
+            rails = min(math.hypot(a[1] - .47, a[2] - 1.31), math.hypot(a[1] - .47, a[0] - 1.31)) - .032
+            self.assertGreater(min(bars, rails, np.maximum(a - 1.23, 0.).max()), .2)
+
     def test_neurons_grow_without_gaps(self):
         rows = load_visual("synapse-forest").grow(np.random.default_rng(3))
         self.assertTrue(np.isfinite(rows).all())
@@ -288,7 +303,7 @@ class SceneAbilityTests(unittest.TestCase):
         catalog = discover([])
         self.assertIsNone(catalog["wormhole"].abilities)
         declared = [p for p in catalog.values() if p.abilities and p.kind != "world"]
-        self.assertGreaterEqual(len(declared), 26)
+        self.assertGreaterEqual(len(declared), 27)
         for preset in declared:
             code = preset.path.read_text(encoding="utf-8")
             for index, axis in enumerate("xyz"):

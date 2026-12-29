@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "tesseract-library",
+  "title": "Tesseract Library / 4D",
+  "kind": "python",
+  "knobs": ["Drift", "Strings", "Hue", "Room Light"],
+  "abilities": ["Pluck the Strings", "Cube Within Cube", "Every Moment"],
+  "scale": 0.6,
+  "bloom": true,
+  "trails": false
+}
