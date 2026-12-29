@@ -2,8 +2,9 @@
   "api": 1,
   "id": "liquid-feedback",
   "title": "Liquid Feedback / 2D",
-  "kind": "shader",
-  "trails": false,
+  "kind": "python",
+  "knobs": ["Flow", "Swirl", "Hue", "Gloss"],
+  "abilities": ["Paint Rings", "Maelstrom", "Liquid Gold"],
   "bloom": true,
-  "knobs": ["Zoom", "Twist", "Hue", "Persistence"]
+  "trails": false
 }

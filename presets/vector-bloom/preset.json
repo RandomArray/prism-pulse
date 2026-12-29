@@ -1,9 +1,10 @@
 {
   "api": 1,
   "id": "vector-bloom",
-  "title": "Vector Bloom",
-  "kind": "shader",
-  "trails": false,
+  "title": "Vector Bloom / 3D",
+  "kind": "python",
+  "knobs": ["Petals", "Opening", "Hue", "Glow"],
+  "abilities": ["Open Wide", "Petals Adrift", "Inner Light"],
   "bloom": true,
-  "knobs": ["Folds", "Focus", "Hue", "Echo"]
+  "trails": false
 }

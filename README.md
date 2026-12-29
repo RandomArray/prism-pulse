@@ -5,6 +5,10 @@ Mix 88 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
 
+![Neon tubes shaped into a tesseract, a lotus on a night pond and marbled wet paint](preview/Neon-Lotus-and-Paint.png)
+
+![A polished fractal shell, liquid metal in a chapel and moon jellyfish](preview/Shell-Metal-and-Jellyfish.png)
+
 ![Tumbling blocks in sunlit dust, a whale full of stars and a concert stage](preview/Star-Whale-and-Stage.png)
 
 ![A sea under a ringed planet, a wormhole, a glowworm cave and a kaleidoscope of gems](preview/Early-Scenes-Reborn.png)
@@ -125,8 +129,9 @@ After restarting Chrome, look up its new process ID before launching again.
 The HUD names the current abilities and effects. With the HUD hidden, a short
 notice confirms each action unless you started with `--clean`.
 
-- **Abilities**: 81 scenes have their own, listed below. The others use
-  Shockwave, Starburst and Time Surge.
+- **Abilities**: every preset has its own three, listed below. The generated
+  worlds, and your own presets if they list none, use Shockwave, Starburst and
+  Time Surge.
 - **Lenses**: mirror, kaleido, droste, planet, liquid, crystal, slices and prism.
 - **Looks**: ember, abyss, noir, acid, hologram, etching and dream.
 - **Fusion styles**: screen, veil, refract, orbit and invert. Both scenes keep
@@ -225,7 +230,8 @@ the actual 3D layouts. Gentle mode uses a plain fade.
 
 ## Included presets
 
-[Watch Tidal Orbit, Aurelia Drift and Mercury Choir](preview/New-Scenes.mp4) in a 24-second silent preview.
+[Watch the first versions of Tidal Orbit, Aurelia Drift and Mercury Choir](preview/New-Scenes.mp4)
+in a 24-second silent preview. All three have been rebuilt since.
 Press **H** to see the cue, use **Left / Right** to browse and press
 **Space** to take the scene. Press **A** to pause automatic changes.
 
@@ -401,26 +407,33 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
 - **Tidal Orbit** (`tidal-orbit`): low flight over a rolling sea toward a sunset,
   under a ringed giant and its moons. Adjust swell, ring tilt, dusk and wind with
   macros 1–4. (Great Swell, Glowing Tide, Nightfall)
-- **Aurelia Drift** (`aurelia-drift`) follows twelve translucent jellyfish.
-  Their bells flex with the low end, the current bends their tentacles and
-  hi-hats light up the plankton. Adjust current, tendrils, iridescence and radiance.
-- **Mercury Choir** (`mercury-choir`) suspends liquid metal inside a circular
-  spectrum display. Ten bands pull droplets apart, snares thicken them and
-  kicks ripple their reflections. Adjust separation, viscosity, alloy and halo.
+- **Aurelia Drift** (`aurelia-drift`): moon jellyfish pulse and drift through
+  sunlit water, trailing frilled arms and fine tentacles. Adjust current,
+  tendrils, iridescence and radiance. (Night Glow, Great Bloom, Nettle Pulse)
+- **Mercury Choir** (`mercury-choir`): liquid metal hangs over a mercury pool in a
+  round stone chapel. Each of ten stained-glass windows brightens with its own
+  part of the music. Adjust separation, viscosity, alloy and halo.
+  (Ferrofluid, Droplets, Molten Gold)
 - **Prism Worlds**: orbital arrays, cathedrals, tunnels, gardens, and lattices
   with procedurally placed cubes, diamonds, rings, and trefoil sculptures.
-- **Vector Bloom**: a 2D oscilloscope and kaleidoscope that folds the live
-  frequency spectrum into its outline.
+- **Vector Bloom** (`vector-bloom`): a great lotus opens on a black pond among lily
+  pads and distant lanterns, its veins lit by the music. Adjust petals, opening,
+  hue and glow. (Open Wide, Petals Adrift, Inner Light)
 - **Glass Reactor** (`glass-reactor`): a turning block of solid glass with a
   burning core and brass rings inside. Light bends, splits into colors and
   bounces within it. (Overload, Prism Light, Ring Storm)
-- **Hyperwire**: a tesseract rotated through true 4D planes and projected
-  into 3D and onto the screen. Beat phase chases down its 32 edges.
-- **Liquid Feedback**: MilkDrop-style warped feedback with a circular
-  oscilloscope, beat shockwaves, and a spectrum horizon.
-- **Quaternion Julia**: a raymarched 3D slice through a 4D fractal. The music
-  steers its Julia constant, and a macro moves the slice through the fourth
-  dimension.
+- **Hyperwire** (`hypercube`): a tesseract of neon tubes and brass joints turns
+  through four dimensions and lights a concrete hall. Each tube follows its own
+  part of the music. Adjust 4D spin, tube width, hue and chase.
+  (Full Voltage, Soap Film, Long Exposure)
+- **Liquid Feedback** (`liquid-feedback`): glossy wet paint in a live fluid
+  simulation. Drums bring new drops, which push the paint around them into
+  marbled bands. Adjust flow, swirl, hue and gloss.
+  (Paint Rings, Maelstrom, Liquid Gold)
+- **Quaternion Julia** (`quaternion-julia`): a 3D slice through a 4D fractal,
+  polished like shell with gold seams, over a dark mirror. It slowly changes
+  shape, and a macro moves the slice through the fourth dimension.
+  (Open the Heart, Molten Gold, Fourth Turn)
 - **Spectrum Stage** (`spectrum-stage`): a concert with your own 3D OBJ model inside
   a ring of 96 spectrum towers, with moving lights, an LED wall and a crowd.
   (Laser Show, Fountains of Fire, Confetti)

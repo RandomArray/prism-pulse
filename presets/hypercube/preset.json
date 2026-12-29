@@ -3,5 +3,9 @@
   "id": "hypercube",
   "title": "Hyperwire / 4D",
   "kind": "python",
-  "knobs": ["4D Spin", "Wire Width", "Hue", "Chase"]
+  "knobs": ["4D Spin", "Tube Width", "Hue", "Chase"],
+  "abilities": ["Full Voltage", "Soap Film", "Long Exposure"],
+  "scale": 0.85,
+  "bloom": true,
+  "trails": false
 }

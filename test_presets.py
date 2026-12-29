@@ -86,7 +86,7 @@ class PresetTests(unittest.TestCase):
 
     def test_trails_and_scale_are_validated(self):
         with tempfile.TemporaryDirectory() as directory:
-            for key, extra in (("dry", dict(trails=False, scale=.5)), ("broken", dict(trails="no")),
+            for key, extra in (("plain", {}), ("dry", dict(trails=False, scale=.5)), ("broken", dict(trails="no")),
                                ("tiny", dict(scale=.1)), ("flagged", dict(scale=True))):
                 folder = Path(directory) / key
                 folder.mkdir()
@@ -97,8 +97,8 @@ class PresetTests(unittest.TestCase):
                 catalog = discover([directory])
             self.assertFalse(catalog["dry"].trails)
             self.assertEqual(catalog["dry"].scale, .5)
-            self.assertTrue(catalog["hypercube"].trails)
-            self.assertEqual(catalog["hypercube"].scale, 1.)
+            self.assertTrue(catalog["plain"].trails)
+            self.assertEqual(catalog["plain"].scale, 1.)
             for key in ("broken", "tiny", "flagged"):
                 self.assertNotIn(key, catalog)
             self.assertIn("trails must be true or false", warnings.getvalue())

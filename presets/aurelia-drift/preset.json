@@ -4,6 +4,8 @@
   "title": "Aurelia Drift / 3D",
   "kind": "python",
   "knobs": ["Current", "Tendrils", "Iridescence", "Radiance"],
+  "abilities": ["Night Glow", "Great Bloom", "Nettle Pulse"],
+  "scale": 1.0,
   "bloom": true,
   "trails": false
 }
