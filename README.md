@@ -5,6 +5,8 @@ Mix 88 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
 
+![A breaking wave, a storm canyon, a fjord under the aurora, a spiral galaxy and a moonlit meadow](preview/Sharper-Classics.png)
+
 ![A world turtle, a phoenix, a brass orrery, a Dyson swarm and electron clouds](preview/Myth-and-Matter.png)
 
 ![A ghost ship, a magnetar, a fractal citadel, a night train and walking colossi](preview/Giants-and-Ghosts.png)
@@ -293,8 +295,8 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
   Torus)
 - **Supercell** (`supercell`): a rotating storm hangs over the plains at sunset.
   (Tornado, Sky Lightning, Golden Hour)
-- **Barrel Wave** (`barrel-wave`): ride inside a breaking wave, with the sun at
-  the end of the tube. (Close the Barrel, Whitewater, Night Glow)
+- **Barrel Wave** (`barrel-wave`): ride inside a breaking wave. Daylight glows
+  through the falling lip, and foam drifts over the water toward the sun. (Close the Barrel, Whitewater, Night Glow)
 - **Crystal Cave** (`crystal-cave`): drift between crystal beams as big as tree
   trunks, lit by wandering lamps. (Inner Fire, Resonance, Flood of Light)
 - **Star Pillars** (`star-pillars`): towering clouds of dust in a nebula, carved
@@ -366,9 +368,10 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
 - **Hyperbolic Halls** (`hyperbolic-halls`): flight through dodecahedral rooms
   that only fit together in curved, hyperbolic space. (Light Wave, Stained
   Glass, Overgrow)
-- **Aurora Fjord** (`aurora-fjord`): light curtains over snowy peaks and still
-  water. (Solar Storm, Meteor Shower, First Light)
-- **Storm Cathedral** (`storm-cathedral`): flight through towering thunderclouds.
+- **Aurora Fjord** (`aurora-fjord`): glide down a fjord between snowy mountains,
+  with the northern lights above and mirrored in the water. (Solar Storm, Meteor Shower, First Light)
+- **Storm Cathedral** (`storm-cathedral`): flight between walls of thundercloud toward
+  the evening sun.
   (Lightning, Cyclone, Golden Hour)
 - **Dune Monolith** (`dune-monolith`): a desert crossing among glyph-covered
   slabs. (Levitate, Sandstorm, Eclipse)
@@ -376,7 +379,8 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
   as you zoom. (Unfold, Flower of Life, Zoom Rush)
 - **Infinite Relic** (`infinite-relic`): flight through an ancient fractal
   machine. (Ignite, Metamorph, Hyperspace)
-- **Galaxy Forge** (`galaxy-forge`): a spiral galaxy built from individual stars.
+- **Galaxy Forge** (`galaxy-forge`): a spiral galaxy of 180,000 stars, glowing gas
+  and dark lanes of dust.
   (Supernova, Collision, Collapse)
 - **Attractor Garden** (`attractor-garden`): particles tracing strange
   attractors. (Scatter, Metamorphosis, Afterglow)

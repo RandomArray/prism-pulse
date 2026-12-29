@@ -2,7 +2,7 @@
   "api": 1,
   "id": "aurora-fjord",
   "title": "Aurora Fjord / 3D",
-  "kind": "shader",
+  "kind": "python",
   "knobs": ["Curtains", "Peaks", "Hue", "Stillness"],
   "abilities": ["Solar Storm", "Meteor Shower", "First Light"],
   "scale": 0.7,
