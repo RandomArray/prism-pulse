@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "bubble-universe",
+  "title": "Bubble Universe / 3D",
+  "kind": "python",
+  "knobs": ["Drift", "Film", "Hue", "Inner Light"],
+  "abilities": ["Rainbow Tide", "Shimmer", "Inner Worlds"],
+  "scale": 0.8,
+  "bloom": true,
+  "trails": false
+}

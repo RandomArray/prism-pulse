@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "cylinder-world",
+  "title": "Cylinder World / 3D",
+  "kind": "python",
+  "knobs": ["Glide", "Clouds", "Hue", "City Lights"],
+  "abilities": ["Nightfall", "Great Flood", "Blossom"],
+  "scale": 0.65,
+  "bloom": true,
+  "trails": false
+}

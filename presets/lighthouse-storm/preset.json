@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "lighthouse-storm",
+  "title": "Lighthouse Storm / 3D",
+  "kind": "python",
+  "knobs": ["Tempest", "Swell", "Hue", "Beam"],
+  "abilities": ["Lightning", "Rogue Wave", "Glowing Sea"],
+  "scale": 0.6,
+  "bloom": true,
+  "trails": false
+}

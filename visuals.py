@@ -231,7 +231,9 @@ void main() {
     vec3 excess = max(fresh - .65, 0.);
     fresh = min(fresh,.65) + .35 * excess / (.35 + excess);
     float vignette = 1.-.25*smoothstep(.2,.68,length(p));
-    color = vec4(max(fresh*vignette, prior), 1.);
+    // Fixed grain, a fraction of one 8-bit step, hides bands in dark gradients.
+    float grain = fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+    color = vec4(max(fresh*vignette + grain/255., prior), 1.);
 }
 """
 COMPOSE = GLSL + (Path(__file__).parent / "shaders" / "transitions.glsl").read_text(encoding="utf-8")

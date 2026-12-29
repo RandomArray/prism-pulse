@@ -1,9 +1,11 @@
 # Prism Pulse
 
 Prism Pulse is a standalone, MilkDrop-inspired music visualizer for Windows.
-Mix 41 audio-reactive scenes with 12 transition styles using the keyboard,
+Mix 46 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
+
+![The bubble universe, cylinder world, lighthouse, spiral gallery and singing sand](preview/Wonders.png)
 
 ![Neurons, the 120-cell, the infinite library, the clockwork canyon and the murmuration](preview/Impossible-Places.png)
 
@@ -96,7 +98,7 @@ After restarting Chrome, look up its new process ID before launching again.
 The HUD names the current abilities and effects. With the HUD hidden, a short
 notice confirms each action unless you started with `--clean`.
 
-- **Abilities**: 27 scenes have their own, listed below. The others use
+- **Abilities**: 32 scenes have their own, listed below. The others use
   Shockwave, Starburst and Time Surge.
 - **Lenses**: mirror, kaleido, droste, planet, liquid, crystal, slices and prism.
 - **Looks**: ember, abyss, noir, acid, hologram, etching and dream.
@@ -209,6 +211,18 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
   then begins a new approach. Music only touches the light: each frequency warms
   its own orbit, kicks send soft echoes across the disk and highs stir the stars.
   (Polar Jets, Star Feast, Plunge)
+- **Bubble Universe** (`bubble-universe`): giant soap bubbles colored by real
+  thin-film interference, with galaxies, ringed planets and suns inside.
+  (Rainbow Tide, Shimmer, Inner Worlds)
+- **Cylinder World** (`cylinder-world`): a flight through a world built inside a
+  cylinder, with rivers and mountains overhead. City lights follow the spectrum.
+  (Nightfall, Great Flood, Blossom)
+- **Lighthouse Storm** (`lighthouse-storm`): a lighthouse sweeps its beam across
+  a storm at sea. (Lightning, Rogue Wave, Glowing Sea)
+- **Spiral Gallery** (`spiral-gallery`): an endless zoom into a gallery that
+  contains itself, after Escher. (Unwind, Whirlpool, Gilding)
+- **Singing Sand** (`singing-sand`): 204,800 grains draw Chladni figures on a
+  humming plate. (Levitate, Rainbow Sand, New Figure)
 - **Infinite Library** (`infinite-library`): a slow spiral down a library of
   hexagonal galleries that repeat forever in every direction. Gilded spines glow
   with the spectrum. (Flight of Books, Moonfall, Living Ink)
