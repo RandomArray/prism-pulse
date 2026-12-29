@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "colossi",
+  "title": "Colossi / Walkers",
+  "kind": "python",
+  "knobs": ["Stride", "Mist", "Hue", "Light"],
+  "abilities": ["Searchlights", "Heat Ray", "War Horn"],
+  "scale": 0.43,
+  "bloom": true,
+  "trails": false
+}

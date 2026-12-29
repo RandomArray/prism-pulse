@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "fractal-citadel",
+  "title": "Fractal Citadel / Recursion",
+  "kind": "python",
+  "knobs": ["Orbit", "Growth", "Hue", "Light"],
+  "abilities": ["City Lights", "Molten Heart", "Unfold"],
+  "scale": 0.43,
+  "bloom": true,
+  "trails": false
+}

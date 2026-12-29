@@ -149,7 +149,8 @@ class SteadyCameraTests(unittest.TestCase):
                      "barrel-wave", "crystal-cave", "star-pillars", "record-groove", "kelp-forest",
                      "blue-planet", "thousand-gates", "brilliant-cut", "hopf-fibration", "supercell",
                      "battlecruiser", "battle-moon", "trench-run", "first-contact", "night-visit", "the-visitors",
-                     "cloud-dragon", "sunken-city", "total-eclipse", "sphere-cathedral", "ascent"):
+                     "cloud-dragon", "sunken-city", "total-eclipse", "sphere-cathedral", "ascent",
+                     "ghost-ship", "magnetar", "fractal-citadel", "night-train", "colossi"):
             with self.subTest(preset=name):
                 self.check(load_visual(name))
 
@@ -292,7 +293,12 @@ class GeometryTests(unittest.TestCase):
                             ("cloud-dragon", lambda s, eye: eye[2] > 3.5),
                             ("sunken-city", lambda s, eye: eye[1] > .8 and eye[2] > 5.8 and abs(eye[0]) < 3),
                             ("total-eclipse", lambda s, eye: eye[1] > .6 and np.hypot(eye[0], eye[2]) > 7),
-                            ("ascent", lambda s, eye: np.hypot(eye[0], eye[2]) > 6)):
+                            ("ascent", lambda s, eye: np.hypot(eye[0], eye[2]) > 6),
+                            ("ghost-ship", lambda s, eye: eye[1] > .7 and np.hypot(eye[0], eye[2]) > 4.5),
+                            ("magnetar", lambda s, eye: np.linalg.norm(eye) > 5.5),
+                            ("fractal-citadel", lambda s, eye: np.hypot(eye[0], eye[2]) > 4),
+                            ("night-train", lambda s, eye: eye[1] > 0 and eye[2] > 1.5),
+                            ("colossi", lambda s, eye: eye[1] > .7 and eye[2] > 6)):
             with self.subTest(preset=name):
                 module = load_visual(name)
                 with mock.patch.object(module.kit, "Resources"):
@@ -466,7 +472,7 @@ class SceneAbilityTests(unittest.TestCase):
         catalog = discover([])
         self.assertIsNone(catalog["wormhole"].abilities)
         declared = [p for p in catalog.values() if p.abilities and p.kind != "world"]
-        self.assertGreaterEqual(len(declared), 58)
+        self.assertGreaterEqual(len(declared), 63)
         for preset in declared:
             code = preset.path.read_text(encoding="utf-8")
             for index, axis in enumerate("xyz"):
