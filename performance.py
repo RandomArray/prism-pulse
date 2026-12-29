@@ -72,7 +72,7 @@ class Transitions:
         choices = ["morph", "morph", "luma", "ribbon", "weave"]
         if "world" in (previous.kind, incoming.kind):
             choices += ["curtain", "iris", "wave", "ribbon"]
-        radial = {"wormhole", "event-horizon", "vector-bloom", "kaleido-cathedral", "gyroid-cavern",
+        radial = {"mandala-engine", "infinite-relic", "galaxy-forge", "storm-cathedral", "wormhole", "event-horizon", "vector-bloom", "kaleido-cathedral", "gyroid-cavern",
                   "mercury-choir"}
         if "aurelia-drift" in (previous.id, incoming.id):
             choices += ["weave", "ribbon", "morph"]

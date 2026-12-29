@@ -3,7 +3,7 @@ import math
 import sys
 from contextlib import closing, nullcontext
 from pathlib import Path
-from time import perf_counter
+from time import perf_counter, strftime
 
 import moderngl
 import numpy as np
@@ -12,6 +12,7 @@ import pygame.midi as midi_module
 
 from beats import BeatTracker, Frame
 from performance import Groove, STYLES, duration
+from powers import FUSIONS, LENSES, LOOKS, Moment, Moments, Powers, Quality, Rack
 from phrases import at_boundary, auto_due as phrase_auto_due, phases, phrase_known
 from presets import AUDIO_WIDTH, WORLDS_ID, CameraControl, Deck, RenderFrame, discover, fingerprint, scaffold
 from sources import AppAudio, Demo, Loopback
@@ -53,6 +54,12 @@ def parse_args():
                         help="do not reload the active preset when its files are saved")
     parser.add_argument("--render-scale", type=float, default=1.,
                         help="render presets at this fraction of the output resolution (0.25-1) for slower GPUs")
+    parser.add_argument("--full-quality", action="store_true",
+                        help="never lower the internal resolution to keep the frame rate up")
+    parser.add_argument("--wild", action="store_true",
+                        help="start in wild mode: new lenses, looks and scene fusions as the music changes (N)")
+    parser.add_argument("--no-auto-abilities", action="store_true",
+                        help="only fire scene abilities by hand (Y)")
     args = parser.parse_args()
     if args.audio_pid is not None and not 0 < args.audio_pid <= 0xffffffff:
         parser.error("--audio-pid requires a positive Windows process ID")
@@ -96,9 +103,15 @@ KEYS = {pg.K_SPACE: "take", pg.K_RETURN: "arm", pg.K_p: "arm-phrase", pg.K_LEFT:
         pg.K_t: "transition", pg.K_c: "cam-next", pg.K_v: "cam-director", pg.K_f: "cam-free", pg.K_r: "reroll",
         pg.K_LEFTBRACKET: "fov-less", pg.K_RIGHTBRACKET: "fov-more", pg.K_COMMA: "slower", pg.K_PERIOD: "faster",
         pg.K_SLASH: "reverse", pg.K_PAGEUP: "lift-up", pg.K_PAGEDOWN: "lift-down", pg.K_9: "roll-left",
-        pg.K_0: "roll-right", pg.K_HOME: "cam-reset"}
+        pg.K_0: "roll-right", pg.K_HOME: "cam-reset",
+        pg.K_5: "power-0", pg.K_6: "power-1", pg.K_7: "power-2", pg.K_y: "auto-abilities",
+        pg.K_x: "lens", pg.K_z: "look", pg.K_UP: "amount-more", pg.K_DOWN: "amount-less", pg.K_BACKSPACE: "rack-clear",
+        pg.K_j: "fuse", pg.K_k: "fusion", pg.K_n: "wild", pg.K_u: "moment-save", pg.K_i: "moment-next",
+        pg.K_F12: "capture"}
+HERE = Path(__file__).resolve().parent
 NOTES = dict(enumerate(("left", "right", "arm", "take", "blackout", "auto", "arm-phrase",
-                        "cam-next", "cam-director", "reroll", "cam-free", "transition"), start=60))
+                        "cam-next", "cam-director", "reroll", "cam-free", "transition",
+                        "power-0", "power-1", "power-2", "lens", "look", "fuse", "fusion", "wild"), start=60))
 # MIDI CC 5-8: camera FOV offset, track speed, camera height, roll.
 CAMERA_CC = {5: ("fov", -40., 60.), 6: ("speed", 0., 3.), 7: ("height", -6., 14.), 8: ("roll", -45., 45.)}
 # Free-flight keys (right, up, forward); while flying they no longer trigger their usual actions.
@@ -158,10 +171,14 @@ def midi_actions(midi):
     for (status, control, value, _), _ in midi.read(64):
         if status & 0xf0 == 0x90 and value and control in NOTES:
             yield NOTES[control], None
+        elif status & 0xf0 in (0x80, 0x90) and NOTES.get(control, "").startswith("power-"):
+            yield "release-" + NOTES[control][-1], None
         elif status & 0xf0 == 0xb0 and 1 <= control <= 4:
             yield f"knob-{control - 1}", value / 127
         elif status & 0xf0 == 0xb0 and control in CAMERA_CC:
             yield f"cc-{control}", value / 127
+        elif status & 0xf0 == 0xb0 and control == 9:
+            yield "amount", value / 127
 
 
 def perform(args, source, catalog, midi, renderer):
@@ -193,6 +210,24 @@ def perform(args, source, catalog, midi, renderer):
     next_watch = 0.
     camera = CameraDesk()
     looking = False
+    powers = Powers(args.seed)
+    powers.auto = not args.no_auto_abilities
+    rack = Rack(args.seed)
+    rack.wild = args.wild
+    quality = Quality(not args.full_quality)
+    moments = Moments(HERE / "moments.json")
+    levels = (0.,) * 3
+    fuse_seed = 0.
+    notice, notice_until = "", 0.
+
+    def fuse(key, value):
+        """Bring in a second scene. Without a key, pick one that is not already on screen."""
+        nonlocal fuse_seed
+        if key is None:
+            key = str(rng.choice([k for k in catalog if k != renderer.active and catalog[k].kind != "worlds"]))
+        fuse_seed = value
+        renderer.fuse(catalog[key], value)
+
     fullscreen = not args.windowed
     window = pg.Window.from_display_module()
 
@@ -201,8 +236,12 @@ def perform(args, source, catalog, midi, renderer):
         now = stamp - start
         dt = max(.001, stamp - last)
         last = stamp
-        animation_time += min(dt, .1) * (.33 if gentle else 1.)
-        requested = reload_preset = reroll = False
+        surge = 1. + 2.6*levels[2] if renderer.host_powered and not gentle else 1.
+        animation_time += min(dt, .1) * (.33 if gentle else 1.) * surge
+        requested = reload_preset = reroll = mutate = False
+        recalled = None
+        heard = notice
+        notice = ""
         actions = []
         look = [0., 0.]
         for event in pg.event.get():
@@ -233,6 +272,8 @@ def perform(args, source, catalog, midi, renderer):
                     return
                 if event.key in KEYS:
                     actions.append((KEYS[event.key], None))
+            elif event.type == pg.KEYUP and KEYS.get(event.key, "").startswith("power-"):
+                actions.append(("release-" + KEYS[event.key][-1], None))
             elif event.type == pg.MOUSEBUTTONDOWN and event.button == 3:
                 looking = camera.free = True
                 pg.event.set_grab(True)
@@ -260,6 +301,62 @@ def perform(args, source, catalog, midi, renderer):
                 arm_unit = "phrase" if action == "arm-phrase" else "bar"
             elif action in ("left", "right"):
                 deck.cue(renderer.active, 1 if action == "right" else -1)
+            elif action == "auto-abilities":
+                powers.auto = not powers.auto
+                notice = f"Automatic abilities {'on' if powers.auto else 'off'}"
+            elif action.startswith("power-"):
+                index = int(action[-1])
+                powers.press(index)
+                notice = renderer.abilities[index]
+            elif action.startswith("release-"):
+                powers.release(int(action[-1]))
+            elif action in ("lens", "look"):
+                step = -1 if pg.key.get_mods() & pg.KMOD_SHIFT else 1
+                if action == "lens":
+                    rack.cycle_lens(step)
+                    notice = f"Lens: {LENSES[rack.lens].title()}"
+                else:
+                    rack.cycle_look(step)
+                    notice = f"Look: {LOOKS[rack.look].title()}"
+            elif action in ("amount-more", "amount-less"):
+                rack.adjust(.05 if action == "amount-more" else -.05)
+                notice = f"Lens amount: {rack.amount:.2f}"
+            elif action == "amount":
+                rack.amount = value
+            elif action == "rack-clear":
+                rack.clear()
+                rack.wild = False
+                renderer.fuse(None)
+                notice = "Effects cleared"
+            elif action == "fuse":
+                if renderer.layer is not None:
+                    renderer.fuse(None)
+                    notice = "Fusion off"
+                else:
+                    cued = deck.queued if deck.queued != renderer.active else None
+                    if cued:
+                        deck.queued, deck.armed = None, False
+                    fuse(cued, float(rng.random()))
+                    notice = f"Fused with {renderer.layer.preset.title}" if renderer.layer else ""
+            elif action == "fusion":
+                rack.cycle_fusion()
+                notice = f"Fusion: {FUSIONS[rack.fusion].title()}"
+            elif action == "wild":
+                rack.wild = not rack.wild
+                notice = f"Wild mode {'on' if rack.wild else 'off'}"
+                mutate = rack.wild
+            elif action == "moment-save":
+                layer = renderer.layer
+                saved = moments.save(Moment(
+                    renderer.active, seed, tuple(knobs), LENSES[rack.lens], LOOKS[rack.look], rack.amount,
+                    layer.preset.id if layer else None, fuse_seed, FUSIONS[rack.fusion]))
+                notice = f"Moment {len(moments.items)} saved" if saved else "Moment kept for this session only"
+            elif action == "moment-next":
+                recalled = moments.recall(catalog)
+                notice = f"Moment {moments.index + 1} of {len(moments.items)}" if recalled else "No saved moments"
+            elif action == "capture":
+                renderer.capture = HERE / "captures" / f"prism-{strftime('%Y%m%d-%H%M%S')}-{int(now*1000) % 1000:03d}.png"
+                notice = "Picture saved to captures"
             elif action == "hud":
                 show_hud = not show_hud
             elif action == "monitor":
@@ -282,6 +379,11 @@ def perform(args, source, catalog, midi, renderer):
                     knobs[knob] = value
             elif action in ("less", "more"):
                 knobs[knob] = min(1., max(0., knobs[knob] + (.05 if action == "more" else -.05)))
+
+        if notice:
+            notice_until = now + 1.8
+        else:
+            notice = heard if now < notice_until else ""
 
         if not args.no_watch and now >= next_watch:
             next_watch = now + .5
@@ -311,22 +413,54 @@ def perform(args, source, catalog, midi, renderer):
         age = now - cycle_start
         timing = frame if active else Frame()
         auto_due = auto and phrase_auto_due(timing, beat, age, scene_beats)
-        if reload_preset or reroll:
+        if recalled is not None:
+            key = recalled.preset
+        elif reload_preset or reroll:
             key = renderer.active
         else:
             key = deck.take(renderer.active, requested=requested,
                             on_beat=at_boundary(timing, beat, arm_unit),
                             locked=bpm is not None, auto_due=auto_due)
         if key is not None:
-            next_seed = seed if reload_preset else float(rng.random())
+            next_seed = recalled.seed if recalled else seed if reload_preset else float(rng.random())
             if renderer.activate(catalog[key], next_seed):
                 if key == WORLDS_ID:
                     renderer.set_scene(worlds.next())
                 seed = next_seed
                 scene_start = now
                 blend_duration = duration(args.transition, bpm, gentle)
+                quality.reset(key)
+                powers.reset()
+                if recalled is not None:
+                    knobs[:] = recalled.knobs
+                    rack.wild = False
+                    rack.set_lens(LENSES.index(recalled.lens))
+                    rack.set_look(LOOKS.index(recalled.look))
+                    rack.amount, rack.fusion = recalled.amount, FUSIONS.index(recalled.fusion)
+                    if recalled.layer in catalog:
+                        fuse(recalled.layer, recalled.layer_seed)
+                    else:
+                        renderer.fuse(None)
+                elif rack.wild and not reload_preset:
+                    mutate = True
+                elif renderer.layer is not None and renderer.layer.preset.id == key:
+                    renderer.fuse(None)
             cycle_start = now
             scene_beats = 0
+
+        if rack.wild and not auto and key is None and phrase_auto_due(timing, beat, age, scene_beats):
+            # Holding a scene: keep evolving its treatment on the phrases instead.
+            mutate = True
+            cycle_start, scene_beats = now, 0
+        if mutate:
+            if rack.mutate(gentle):
+                fuse(None, float(rng.random()))
+            else:
+                renderer.fuse(None)
+        levels, ages = powers.update(dt, beat, bpm or 0., phases(timing)[1], timing.phrase_confidence if bpm else 0.,
+                                     max(bands) > .022, gentle)
+        renderer.rack = rack.update(dt, renderer.layer is not None)
+        renderer.quality = quality.update(dt)
 
         scene_age = now - scene_start
         mix = min(1., scene_age / blend_duration) if blend_duration else 1.
@@ -352,6 +486,14 @@ def perform(args, source, catalog, midi, renderer):
             hud += f"  |  Mix {renderer.transitions.style.title()}"
             if renderer.status:
                 hud += f"  |  {renderer.status}"
+            hud += "\n" + "   ".join(f"[{i + 5}] {label}" for i, label in enumerate(renderer.abilities))
+            hud += "   Auto" if powers.auto else "   Manual"
+            effects = rack.describe(renderer.layer.preset.title if renderer.layer else None)
+            hud += f"  |  {effects}" if effects else ""
+            if quality.scale < 1.:
+                hud += f"  |  Resolution {quality.scale:.0%}"
+        elif notice and not args.clean:
+            hud = notice
 
         move = [0., 0., 0.]
         if camera.free:
@@ -371,7 +513,8 @@ def perform(args, source, catalog, midi, renderer):
                 0. if gentle else pulse, 0. if gentle else transient, bpm or 0.,
                 frame.phase if bpm is not None else 0., beat, onset, gentle, seed,
                 tuple(knobs), False, bar_phase, phrase_phase,
-                timing.phrase_confidence if bpm is not None else 0., camera.control(move, look))
+                timing.phrase_confidence if bpm is not None else 0., camera.control(move, look),
+                powers=levels, power_age=ages)
             render_frame = groove.apply(render_frame, timing, decay)
             audio = tracker.audio_texture(AUDIO_WIDTH, decay)
             previous = renderer.active

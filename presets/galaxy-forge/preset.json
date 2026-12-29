@@ -1,0 +1,10 @@
+{
+  "api": 1,
+  "id": "galaxy-forge",
+  "title": "Galaxy Forge / 3D",
+  "kind": "python",
+  "knobs": ["Orbit", "Arms", "Hue", "Starlight"],
+  "abilities": ["Supernova", "Collision", "Collapse"],
+  "bloom": true,
+  "trails": false
+}

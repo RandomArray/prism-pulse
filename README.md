@@ -1,12 +1,15 @@
 # Prism Pulse
 
 Prism Pulse is a standalone, MilkDrop-inspired music visualizer for Windows.
-Mix 20 audio-reactive scenes with 12 transition styles using the keyboard,
-a MIDI controller, or automatic changes timed to the music.
+Mix 32 audio-reactive scenes with 12 transition styles using the keyboard,
+a MIDI controller, or automatic changes timed to the music. Trigger each scene's
+abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
+
+![Nine of the newer scenes, including Event Horizon, Genesis and Star Whale](preview/New-Worlds.png)
 
 ![Six Prism Pulse scenes, including Neon City, River Run and Sky Islands](preview/Worlds.png)
 
-[3D worlds](preview/Prism-Pulse.mp4) · [Live transitions](preview/Groove-Mix.mp4) · [Three new scenes](preview/New-Scenes.mp4)
+[3D worlds](preview/Prism-Pulse.mp4) · [Live transitions](preview/Groove-Mix.mp4) · [Three ocean and metal scenes](preview/New-Scenes.mp4)
 
 The previews are silent. For live visuals, play music in another app. Prism
 Pulse analyzes the default Windows playback device locally through WASAPI
@@ -71,6 +74,33 @@ After restarting Chrome, look up its new process ID before launching again.
 | G | Toggle reduced motion and disable feedback trails and beat pulses |
 | Esc / Q | Quit |
 
+### Abilities, effects and fusion
+
+| Key | Action |
+| --- | --- |
+| 5 / 6 / 7 | Trigger the scene's three abilities. Tap for a burst or hold to sustain |
+| Y | Toggle automatic abilities, which fire on phrase starts or every 16 beats |
+| X / Z | Next lens / next look. Hold Shift to go back |
+| Up / Down | Raise or lower the lens amount |
+| J | Fuse the cued scene (or a random one) with the current scene; press again to separate |
+| K | Cycle fusion styles |
+| N | Toggle wild mode, which changes lenses, looks and fusions with the music |
+| Backspace | Clear the lens, look, fusion and wild mode |
+| U / I | Save this moment / recall the next saved moment |
+| F12 | Save a PNG of the current picture to `captures` |
+
+The HUD names the current abilities and effects. With the HUD hidden, a short
+notice confirms each action unless you started with `--clean`.
+
+- **Abilities**: 18 scenes have their own, listed below. The others use
+  Shockwave, Starburst and Time Surge.
+- **Lenses**: mirror, kaleido, droste, planet, liquid, crystal, slices and prism.
+- **Looks**: ember, abyss, noir, acid, hologram, etching and dream.
+- **Fusion styles**: screen, veil, refract, orbit and invert. Both scenes keep
+  animating, so a fusion costs about as much as drawing both.
+- **Moments** store the scene, seed, macros, effects and fusion in `moments.json`.
+  Animated scenes return to the same design, not to the same frame.
+
 **Photosensitivity warning:** The visualizer uses bright colors, motion, and
 rapid changes. `--gentle` starts with reduced motion and no feedback trails or
 beat pulses, but is not a guarantee against photosensitive reactions.
@@ -90,6 +120,9 @@ Try a silent, repeatable flight through the laser arena.
 | `river-run` | Skim rippling reflections, crystal banks and glowing faults in a shadowed canyon. |
 | `sky-islands` | Bank through gates among forested basalt islands above a moving cloud deck. |
 | `gateway-run` | Race past glass spires and segmented portals under a ringed planet on a hand-built course. |
+| `genesis` | Explore a new, named planet on every take, with its own terrain, sea, sky, plant life and landmark. |
+
+World abilities are **Quake**, **Skyfire** (aurora and meteors) and **Hyperdrive**.
 
 Press **C** to cut to another shot or **V** to toggle the automatic director.
 **R** rerolls the active preset. A fixed world such as Gateway Run keeps its
@@ -121,12 +154,16 @@ to the performer. The default mix takes about two beats (0.68-1.6 seconds)
 or 1.15 seconds without a tempo lock. Set `--transition 0` to hard-cut, or
 `--transition 1.5` for a fixed duration.
 `--render-scale 0.75` renders presets at a lower internal resolution for
-slower GPUs.
+slower GPUs. Prism Pulse also lowers the resolution on its own when a scene
+can't hold its frame rate. Use `--full-quality` to turn that off.
+`--wild` starts in wild mode and `--no-auto-abilities` leaves abilities to you.
 Use `--list-midi` to locate a device and `--midi ID` to enable it. On any MIDI
 channel, note-on numbers **60-66** map to left, right, bar cue, take now,
 blackout, auto, and phrase cue. **CC 1-4** are absolute macro values. Notes **67-70** step the camera,
 toggle the director, reroll and toggle free flight. Note **71** cycles mix styles. **CC 5-8** adjust field of
-view, speed, camera height and roll. A set can
+view, speed, camera height and roll. Notes **72-74** play the three abilities
+and hold them until note-off. Notes **75-79** cycle lenses, cycle looks, fuse,
+cycle fusion styles and toggle wild mode. **CC 9** sets the lens amount. A set can
 be performed with either the keyboard or the MIDI input.
 
 ## Mixing scenes
@@ -147,10 +184,41 @@ the actual 3D layouts. Gentle mode uses a plain fade.
 
 ## Included presets
 
-[Watch the 24-second silent preview of the three new scenes](preview/New-Scenes.mp4).
+[Watch Tidal Orbit, Aurelia Drift and Mercury Choir](preview/New-Scenes.mp4) in a 24-second silent preview.
 Press **H** to see the cue, use **Left / Right** to browse and press
 **Space** to take the scene. Press **A** to pause automatic changes.
 
+Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
+
+- **Event Horizon** (`event-horizon`): free fall toward a black hole. Light rays
+  bend around it, so the far side of the disk arches over the shadow. Hot gas
+  orbits faster near the center, brightens on the approaching side and reddens
+  as it recedes. The camera glides in on one smooth path, crosses the horizon,
+  then begins a new approach. Music only touches the light: each frequency warms
+  its own orbit, kicks send soft echoes across the disk and highs stir the stars.
+  (Polar Jets, Star Feast, Plunge)
+- **Aurora Fjord** (`aurora-fjord`): light curtains over snowy peaks and still
+  water. (Solar Storm, Meteor Shower, First Light)
+- **Storm Cathedral** (`storm-cathedral`): flight through towering thunderclouds.
+  (Lightning, Cyclone, Golden Hour)
+- **Dune Monolith** (`dune-monolith`): a desert crossing among glyph-covered
+  slabs. (Levitate, Sandstorm, Eclipse)
+- **Mandala Engine** (`mandala-engine`): endless engraved mandalas that unfold
+  as you zoom. (Unfold, Flower of Life, Zoom Rush)
+- **Infinite Relic** (`infinite-relic`): flight through an ancient fractal
+  machine. (Ignite, Metamorph, Hyperspace)
+- **Galaxy Forge** (`galaxy-forge`): a spiral galaxy built from individual stars.
+  (Supernova, Collision, Collapse)
+- **Attractor Garden** (`attractor-garden`): particles tracing strange
+  attractors. (Scatter, Metamorphosis, Afterglow)
+- **Living Coral** (`living-coral`): a chemical simulation that grows living
+  patterns. (Spawn, Mutation, Tide)
+- **Ink Nebula** (`ink-nebula`): a fluid simulation of glowing ink.
+  (Detonate, Maelstrom, Ink Rain)
+- **Star Whale** (`star-whale`): a whale made of stars and its calf above a
+  dark, reflecting sea. (Whalesong, Breach, Constellation)
+- **Firefly Meadow** (`firefly-meadow`): moonlit grass that bends in the wind.
+  (Gale, Firefly Swarm, Full Bloom)
 - **Tidal Orbit** (`tidal-orbit`) skims a dark ocean under a ringed planet.
   Sub-bass lifts the waves, pitch shifts the sky color and hi-hats sparkle
   across the water. Adjust swell, ring tilt, dusk and wind with macros 1–4.
@@ -177,8 +245,6 @@ Press **H** to see the cue, use **Left / Right** to browse and press
   mirrored in the stage floor.
 - **Wormhole**: flight down a curving polygonal tunnel. Rings pass the camera
   on every beat, and the walls stretch into warp streaks before each phrase change.
-- **Event Horizon**: a black hole that gravitationally lenses a starfield and
-  a spectrum-lit accretion disk; the camera falls inward toward each drop.
 - **Kaleido Cathedral**: flight through folded kaleidoscopic fractal
   architecture whose gaps glow with the spectrum.
 - **Cube Void**: an endless, twisting lattice of tumbling cubes, each tuned to
@@ -241,4 +307,5 @@ helpers for models, text, and N-D geometry, and the examples. Use
 
 Run the automated tests with `.\.venv\Scripts\python -m unittest discover`.
 To check every preset on the actual GPU, run
-`.\.venv\Scripts\python smoke_gl.py` from a desktop session.
+`.\.venv\Scripts\python smoke_gl.py` from a desktop session. To split that
+check across two terminals, add `--shard 0/2` to one and `--shard 1/2` to the other.

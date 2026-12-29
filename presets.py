@@ -25,6 +25,7 @@ class Preset:
     trails: bool = True
     scale: float = 1.
     bloom: bool = True
+    abilities: tuple[str, str, str] | None = None  # None: the host supplies its own three
 
 
 @dataclass(frozen=True)
@@ -72,6 +73,8 @@ class RenderFrame:
     motif: float = 0.
     melody: float = 0.
     beat_confidence: float = 0.
+    powers: tuple[float, float, float] = (0., 0., 0.)
+    power_age: tuple[float, float, float] = (1000., 1000., 1000.)
 
 
 def discover(directories, allow_python=False):
@@ -102,6 +105,10 @@ def discover(directories, allow_python=False):
                 bloom = spec.get("bloom", trails)
                 if not isinstance(bloom, bool):
                     raise ValueError("bloom must be true or false")
+                abilities = spec.get("abilities")
+                if abilities is not None and (not isinstance(abilities, list) or len(abilities) != 3 or not all(
+                        isinstance(label, str) and label.strip() and len(label) <= 20 for label in abilities)):
+                    raise ValueError("abilities must list three nonempty labels of at most 20 characters each")
                 scale = spec.get("scale", 1)
                 if type(scale) not in (int, float) or not .25 <= scale <= 1:
                     raise ValueError("scale must be a number from 0.25 to 1")
@@ -115,7 +122,8 @@ def discover(directories, allow_python=False):
                     raise ValueError(f"missing {path.name}")
                 if kind == "python" and not allow_python and not path.resolve().is_relative_to(BUILTIN):
                     raise ValueError("bundled Python entry point resolves outside the bundled directory")
-                catalog[key] = Preset(key, title, kind, path.resolve(), tuple(labels), trails, float(scale), bloom)
+                catalog[key] = Preset(key, title, kind, path.resolve(), tuple(labels), trails, float(scale), bloom,
+                                      tuple(abilities) if abilities is not None else None)
             except (OSError, ValueError) as exc:
                 print(f"Skipping {manifest}: {exc}", file=sys.stderr)
     return catalog

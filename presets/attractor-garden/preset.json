@@ -1,0 +1,10 @@
+{
+  "api": 1,
+  "id": "attractor-garden",
+  "title": "Attractor Garden / 3D",
+  "kind": "python",
+  "knobs": ["Flow", "Filament", "Hue", "Light"],
+  "abilities": ["Scatter", "Metamorphosis", "Afterglow"],
+  "bloom": true,
+  "trails": false
+}

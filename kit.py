@@ -211,6 +211,96 @@ def look_at(eye, target, up=(0., 1., 0.)):
     return view
 
 
+FULLSCREEN = """#version 330 core
+out vec2 uv;
+void main() {
+    uv = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+    gl_Position = vec4(uv * 2. - 1., 0., 1.);
+}
+"""
+# Paste in front of your own GLSL to get the names that `set_frame` fills in.
+FRAME_GLSL = """#version 330 core
+const float TAU = 6.283185;
+uniform vec2 resolution;
+uniform float time, delta, age, pulse, transient, bpm, phase, seed;
+uniform float bar_phase, phrase_phase, phrase_confidence;
+uniform vec4 drums, knobs;
+uniform vec3 gesture, bands, powers, power_age;
+uniform float melody_hz, melody_confidence, beat_confidence;
+uniform bool beat, onset, gentle;
+uniform sampler2D audio;
+vec3 palette(float h) { return .55 + .45 * cos(TAU * (h + vec3(0,.67,.33))); }
+mat2 rot(float a) { return mat2(cos(a),sin(a),-sin(a),cos(a)); }
+float spectrum(float x) { return texture(audio,vec2(clamp(x,0.,1.),.25)).r; }
+float waveform(float x) { return texture(audio,vec2(clamp(x,0.,1.),.75)).r; }
+float hash(float x) { return fract(sin(x*41.31+13.5)*3451.18); }
+"""
+
+
+def frame_uniforms(frame):
+    """The documented GLSL names and their values for this frame."""
+    return dict(
+        resolution=frame.size, time=frame.time, delta=frame.delta, age=frame.age, bands=frame.bands,
+        pulse=frame.pulse, transient=frame.transient, bpm=frame.bpm, phase=frame.phase, beat=frame.beat,
+        onset=frame.onset, gentle=frame.gentle, seed=frame.seed, knobs=frame.knobs, audio=0,
+        bar_phase=frame.bar_phase, phrase_phase=frame.phrase_phase, phrase_confidence=frame.phrase_confidence,
+        drums=(frame.kick, frame.snare, frame.hat, frame.sub), gesture=(frame.sway, frame.motif, frame.melody),
+        melody_hz=frame.melody_hz, melody_confidence=frame.melody_confidence,
+        beat_confidence=frame.beat_confidence, powers=frame.powers, power_age=frame.power_age)
+
+
+def set_uniforms(program, **values):
+    """Set the uniforms the compiler kept and ignore the rest. 4x4 matrices are transposed for you."""
+    for name, value in values.items():
+        if name in program:
+            if isinstance(value, np.ndarray) and value.ndim == 2:
+                program[name].write(gl_matrix(value))
+            else:
+                program[name] = value
+
+
+def set_frame(program, frame, **extra):
+    """Fill in every frame uniform that `program` declares, plus your own. Bind `audio` to unit 0."""
+    set_uniforms(program, **frame_uniforms(frame), **extra)
+
+
+class Resources:
+    """Owns GL objects so a preset can release everything, even if setup fails halfway."""
+
+    def __init__(self, ctx):
+        self.ctx = ctx
+        self.owned = []
+
+    def keep(self, resource):
+        self.owned.append(resource)
+        return resource
+
+    def program(self, vertex, fragment, varyings=()):
+        if varyings:
+            return self.keep(self.ctx.program(vertex_shader=vertex, varyings=varyings))
+        return self.keep(self.ctx.program(vertex_shader=vertex, fragment_shader=fragment))
+
+    def screen(self, fragment):
+        """A full-screen pass: render it with `vertices=3`."""
+        return self.keep(self.ctx.vertex_array(self.program(FULLSCREEN, fragment), []))
+
+    def surface(self, size, dtype="f2", components=4, repeat=False):
+        """An off-screen floating-point image to draw into. Sample `.color_attachments[0]`."""
+        texture = self.keep(self.ctx.texture(size, components, dtype=dtype))
+        texture.repeat_x = texture.repeat_y = repeat
+        target = self.keep(self.ctx.framebuffer([texture]))
+        previous = self.ctx.fbo
+        target.clear()
+        if previous is not None:
+            previous.use()
+        return target
+
+    def release(self):
+        for resource in reversed(self.owned):
+            resource.release()
+        self.owned.clear()
+
+
 def gl_matrix(matrix):
     """Bytes for a `uniform mat4` (or matN) written with `program[name].write(...)`."""
     return np.asarray(matrix, dtype="f4").T.tobytes()

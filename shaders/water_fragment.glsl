@@ -19,6 +19,20 @@ void main() {
             c = mix(c,shade,coverage);
         }
         c += shift(accent) * exp(-abs(distance(p,lead.xz)-(1.-pulse)*120.)*.08)*pulse*.18;
+    } else if (clouds == 2) {
+        // Cooling crust drifts over molten rock and splits along moving cracks.
+        vec2 q = p*.11 + vec2(time*.05,-time*.03);
+        float warp = terrainNoise(q*.6+time*.02);
+        float crust = terrainNoise(q+warp*1.6);
+        float crack = abs(terrainNoise(q*2.1-warp*2.)-.5);
+        float heat = smoothstep(.14,.0,crack)*(.45+.55*crust) + smoothstep(.44,.68,crust)*.62;
+        heat *= .62+.8*levels.x+.5*drums.x;
+        float r = distance(p,lead.xz);
+        heat += .3*exp(-abs(fract(r*.03-time*.3)-.5)*16.)*drums.w;
+        vec3 molten = mix(deep*deep,shift(deep)+vec3(.5,.22,.03),clamp(heat,0.,1.));
+        c = vec3(.021,.016,.018)*(.6+crust) + molten*heat*heat*2.3*(.4+.6*glow_gain);
+        c += sky(reflect(-view,vec3(0.,1.,0.)))*.1*(1.-clamp(heat,0.,1.))*pow(1.-max(0.,view.y),3.);
+        c += lightPool(v_world,vec3(0.,1.,0.))*.4;
     } else {
         float r = distance(p,lead.xz);
         vec2 flow = vec2(.65,-.41)*time + vec2(.56*gesture.x,.25*gesture.y);
@@ -37,5 +51,5 @@ void main() {
         c = mix(subsurface,reflected,fresnel) + key*sun_color*(2.8*pow(glitter,320.)+.35*pow(glitter,52.));
         c += lightPool(v_world,n)*(.52+wind.x);
     }
-    color = vec4(fogged(c, v_world), 1.);
+    color = vec4(fogged(c + quakeLight(v_world)*.6, v_world), 1.);
 }

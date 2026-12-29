@@ -4,6 +4,7 @@
   "title": "Laser Foundry / World",
   "kind": "world",
   "knobs": ["Speed", "Swing", "Hue", "Glow"],
+  "abilities": ["Quake", "Skyfire", "Hyperdrive"],
   "trails": false,
   "bloom": true
 }

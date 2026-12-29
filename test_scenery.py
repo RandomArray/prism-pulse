@@ -165,7 +165,7 @@ class CameraTests(unittest.TestCase):
     def test_track_cameras_never_end_up_inside_scenery(self):
         for name, generate in scenery.GENERATORS.items():
             world = generate(np.random.default_rng(5))
-            for shot in ("ride", "chase", "orbit", "flyby", "crane"):
+            for shot in scenery.SHOTS:
                 with self.subTest(generator=name, shot=shot):
                     rig = scenery.CameraRig(world, 5)
                     rig.shot = shot

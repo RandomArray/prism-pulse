@@ -12,8 +12,10 @@ import moderngl as gl
 import numpy as np
 import pygame as pg
 
+import kit
 import worldgl
 from performance import STYLES, Transitions
+from powers import HOST_ABILITIES, RackState
 from presets import AUDIO_WIDTH, WORLDS_ID, Preset
 from world import cube, diamond, tube
 
@@ -206,6 +208,7 @@ void main() {
 }
 """
 COMPOSE = GLSL + (Path(__file__).parent / "shaders" / "transitions.glsl").read_text(encoding="utf-8")
+RACK = GLSL + (Path(__file__).parent / "shaders" / "rack.glsl").read_text(encoding="utf-8")
 DISPLAY = GLSL + """
 in vec2 uv;
 uniform sampler2D image, outgoing;
@@ -220,6 +223,7 @@ uniform float time, delta, age, pulse, transient, bpm, phase, seed;
 uniform float bar_phase, phrase_phase, phrase_confidence;
 uniform vec4 drums;
 uniform vec3 gesture;
+uniform vec3 powers, power_age;
 uniform float melody_hz, melody_confidence, beat_confidence;
 uniform bool beat, onset, gentle;
 uniform vec3 bands;
@@ -282,21 +286,7 @@ class ShaderPreset:
     def draw(self, frame, target, history, audio):
         audio.use(0)
         history.use(1)
-        for name, value in (
-            ("resolution", frame.size), ("time", frame.time), ("delta", frame.delta),
-            ("age", frame.age), ("bands", frame.bands), ("pulse", frame.pulse),
-            ("transient", frame.transient), ("bpm", frame.bpm), ("phase", frame.phase),
-            ("beat", frame.beat), ("onset", frame.onset), ("gentle", frame.gentle),
-            ("seed", frame.seed), ("knobs", frame.knobs), ("audio", 0), ("history", 1),
-            ("bar_phase", frame.bar_phase), ("phrase_phase", frame.phrase_phase),
-            ("phrase_confidence", frame.phrase_confidence),
-            ("drums", (frame.kick, frame.snare, frame.hat, frame.sub)),
-            ("gesture", (frame.sway, frame.motif, frame.melody)),
-            ("melody_hz", frame.melody_hz), ("melody_confidence", frame.melody_confidence),
-            ("beat_confidence", frame.beat_confidence),
-        ):
-            if name in self.program:
-                self.program[name] = value
+        kit.set_frame(self.program, frame, history=1)
         self.vao.render(vertices=3)
 
     def release(self):
@@ -368,6 +358,12 @@ class Visualizer:
         self.geometry_mix = False
         self.prism = Preset(WORLDS_ID, "Prism Worlds", "worlds")
         self.tail_low = None
+        self.layer = None
+        self.layer_low = None
+        self.layer_fresh = False
+        self.rack = RackState()
+        self.capture = None
+        self.quality = 1.
         self.render_scale = render_scale
         self.low = None
         self.ctx = gl.create_context()
@@ -375,14 +371,16 @@ class Visualizer:
         self.objects = self.ctx.program(vertex_shader=OBJECT, fragment_shader=SURFACE)
         self.label = self.ctx.program(vertex_shader=LABEL, fragment_shader=INK)
         self.label_vao = self.ctx.vertex_array(self.label, [])
-        self.space, self.feedback, self.display, self.down, self.up, self.compose = [
+        self.space, self.feedback, self.display, self.down, self.up, self.compose, self.rack_vao = [
             self.ctx.vertex_array(self.ctx.program(vertex_shader=QUAD, fragment_shader=fragment), [])
-            for fragment in (SPACE, FEEDBACK, DISPLAY, DOWNSAMPLE, UPSAMPLE, COMPOSE)
+            for fragment in (SPACE, FEEDBACK, DISPLAY, DOWNSAMPLE, UPSAMPLE, COMPOSE, RACK)
         ]
         self.feedback.program["history"] = 1
         self.display.program["outgoing"] = 1
         self.compose.program["outgoing"] = 1
         self.compose.program["halo"] = 2
+        self.rack_vao.program["layer"] = 1
+        self.rack_vao.program["audio"] = 2
         self.glow = []
         self.meshes = []
         for mesh in (cube(), diamond(), tube(), tube(knot=True)):
@@ -418,6 +416,15 @@ class Visualizer:
     def name(self):
         return self.preset.title if self.preset else self.scene.title
 
+    @property
+    def abilities(self):
+        return (self.preset or self.prism).abilities or HOST_ABILITIES
+
+    @property
+    def host_powered(self):
+        """Whether the host performs the abilities because the scene declares none."""
+        return (self.preset or self.prism).abilities is None
+
     def report(self, action, preset, exc):
         self.error = f"{preset.id}: {action} failed"
         print(f"{self.error} ({preset.path}): {exc}", file=sys.stderr)
@@ -437,20 +444,42 @@ class Visualizer:
             self.tail = None
         self.transition = False
 
+    def fuse(self, preset, seed=0.):
+        """Run a second scene and blend it over the main one. Pass None to remove it."""
+        if preset is None:
+            layer, self.layer = self.layer, None
+            if layer:
+                self._dispose(layer.effect, layer.preset)
+            return True
+        try:
+            effect = self._load(preset, seed)
+        except Exception as exc:
+            self.report("load", preset, exc)
+            return False
+        self.fuse(None)
+        self.layer = Tail(preset, effect, None)
+        self.layer_seed = seed
+        self.layer_fresh = True
+        return True
+
     def release_effect(self):
         self._end_transition()
+        self.fuse(None)
         self._dispose(self.effect, self.preset)
         self.effect = None
 
+    def _load(self, preset, seed):
+        if preset.kind == "shader":
+            return ShaderPreset(self.ctx, preset.path)
+        if preset.kind == "python":
+            return PythonPreset(self.ctx, preset.path)
+        if preset.kind == "world":
+            return worldgl.from_file(self.ctx, preset.path, seed)
+        return None
+
     def activate(self, preset, seed=0.):
         try:
-            effect = None
-            if preset.kind == "shader":
-                effect = ShaderPreset(self.ctx, preset.path)
-            elif preset.kind == "python":
-                effect = PythonPreset(self.ctx, preset.path)
-            elif preset.kind == "world":
-                effect = worldgl.from_file(self.ctx, preset.path, seed)
+            effect = self._load(preset, seed)
         except Exception as exc:
             self.report("load", preset, exc)
             return False
@@ -520,13 +549,15 @@ class Visualizer:
         self._release_low()
         self.low, self.tail_low = self.tail_low, None
         self._release_low()
+        self.low, self.layer_low = self.layer_low, None
+        self._release_low()
         if self.output_size is not None:
             for level in self.glow:
                 level.color_attachments[0].release()
                 level.release()
             self.glow.clear()
             self._end_transition()
-            for obj in (self.tail_history, self.tail_tex, self.target, *self.history, self.frozen, self.composed, self.scene_tex,
+            for obj in (self.layer_target, self.layer_tex, self.layer_history, self.layer_past, self.tail_history, self.tail_tex, self.target, *self.history, self.frozen, self.composed, self.scene_tex,
                         *self.history_tex, self.freeze_tex, self.mix_tex, self.depth):
                 obj.release()
         self.output_size = (width, height)
@@ -544,6 +575,12 @@ class Visualizer:
         self.tail_tex = self.ctx.texture(self.size, 4)
         self.tail_tex.repeat_x = self.tail_tex.repeat_y = False
         self.tail_history = self.ctx.framebuffer([self.tail_tex])
+        self.layer_tex, self.layer_past = self.ctx.texture(self.size, 4), self.ctx.texture(self.size, 4)
+        for tex in (self.layer_tex, self.layer_past):
+            tex.repeat_x = tex.repeat_y = False
+        self.layer_target = self.ctx.framebuffer([self.layer_tex])
+        self.layer_history = self.ctx.framebuffer([self.layer_past])
+        self.layer_fresh = True
         for tex in (self.scene_tex, *self.history_tex, self.freeze_tex, self.mix_tex):
             tex.repeat_x = tex.repeat_y = False
         self.depth = self.ctx.depth_renderbuffer(self.size)
@@ -624,7 +661,7 @@ class Visualizer:
         ctx.blend_func = gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA
         self.target.clear(depth=1.)
         ctx.enable_only(0)
-        scale = preset.scale * self.render_scale * (.65 if outgoing else 1.)
+        scale = max(.2, preset.scale * self.render_scale * self.quality * (.65 if outgoing else 1.))
         if effect is None:
             self.draw_world(frame)
         elif scale < .999:
@@ -689,6 +726,68 @@ class Visualizer:
             self.tail = None
         finally:
             self.low, self.tail_low = self.tail_low, self.low
+
+    def _advance_layer(self, frame, back):
+        """Draw the fused scene with its own history at reduced resolution."""
+        layer = self.layer
+        if self.layer_fresh:
+            self.layer_target.clear()
+            self.layer_history.clear()
+            self.layer_fresh = False
+        frame = replace(frame, seed=self.layer_seed)
+        self.low, self.layer_low = self.layer_low, self.low
+        try:
+            self._source(frame, layer.preset, layer.effect, self.layer_past, outgoing=True)
+            self._finish(frame, layer.preset, self.layer_past, back, self.layer_target, 1.)
+            self.ctx.copy_framebuffer(self.layer_history, self.history[back])
+        except Exception as exc:
+            self.report("fused draw", layer.preset, exc)
+            self.fuse(None)
+        finally:
+            self.low, self.layer_low = self.layer_low, self.low
+
+    def _present(self, frame, width, height):
+        """Copy the finished picture to the window through the effects rack."""
+        self.ctx.enable_only(0)
+        rack = self.rack
+        powers = frame.powers if self.host_powered else (0., 0., 0.)
+        layered = rack.layer_mix > 0.
+        self.mix_tex.use(0)
+        if not (layered or rack.lens or rack.look or rack.lens_mix < 1. or rack.look_mix < 1. or max(powers[:2]) > 0.):
+            self.mix_tex.use(1)
+            self.display.program["blend"] = 1.
+            self.display.render(vertices=3)
+            return
+        self.layer_tex.use(1)
+        self.audio.use(2)
+        kit.set_uniforms(
+            self.rack_vao.program, aspect=width/height, time=frame.time, gesture=(frame.sway, frame.motif, frame.melody),
+            drums=(frame.kick, frame.snare, frame.hat, frame.sub), gentle=frame.gentle, powers=powers,
+            power_age=frame.power_age, lens=rack.lens, previous_lens=rack.previous_lens, lens_mix=rack.lens_mix,
+            amount=rack.amount, look=rack.look, previous_look=rack.previous_look, look_mix=rack.look_mix,
+            fusion=rack.fusion, layer_mix=rack.layer_mix)
+        self.rack_vao.render(vertices=3)
+
+    def picture(self, frame):
+        """The finished picture without overlays, as (size, RGB bytes) with the bottom row first."""
+        # Render it again off screen: the window's own framebuffer cannot be read portably.
+        width, height = self.output_size
+        texture = self.ctx.texture((width, height), 3)
+        target = self.ctx.framebuffer([texture])
+        try:
+            target.use()
+            self._present(frame, width, height)
+            return (width, height), target.read(components=3, alignment=1)
+        finally:
+            self.ctx.screen.use()
+            self.ctx.viewport = (0, 0, width, height)
+            target.release()
+            texture.release()
+
+    def screenshot(self, path, frame):
+        size, pixels = self.picture(frame)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        pg.image.save(pg.transform.flip(pg.image.frombytes(pixels, size, "RGB"), False, True), str(path))
 
     def draw_help(self):
         if self.help_tex is None:
@@ -758,6 +857,8 @@ class Visualizer:
             mix = min(1., mix*9.)
         if self.tail and mix > 0.:
             self._advance_tail(frame, back)
+        if self.layer:
+            self._advance_layer(frame, back)
         prior = self.history_tex[self.front]
         try:
             self._source(frame, self.preset or self.prism, self.effect, prior)
@@ -778,10 +879,14 @@ class Visualizer:
         if blackout:
             ctx.screen.clear()
             return
-        self.mix_tex.use(0)
-        self.mix_tex.use(1)
-        self.display.program["blend"] = 1.
-        self.display.render(vertices=3)
+        self._present(frame, width, height)
+        if self.capture is not None:
+            path, self.capture = self.capture, None
+            try:
+                self.screenshot(path, frame)
+                print(f"Saved {path}", flush=True)
+            except (OSError, pg.error) as exc:
+                print(f"Could not save {path}: {exc}", file=sys.stderr)
         if hud is not None:
             if self.error:
                 hud = f"{self.error} | {hud}"

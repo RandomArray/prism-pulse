@@ -14,7 +14,7 @@ void main() {
     float rim = pow(1. - facing, 3.);
     float spec = pow(max(dot(r,sun), 0.), 64.) * key;
     vec3 base = v_tint;
-    float emit = v_glow * glow_gain * (.5 + 1.45 * v_level);
+    float emit = v_glow * glow_gain * (.5 + 1.45 * v_level) * (1. + .7*powers.y);
     int style = int(v_style + .5);
     vec3 lit = base * (ambient + diffuse * sun_color * .93) + spec * sun_color * .62;
     vec3 d = v_half - abs(v_local);
@@ -86,6 +86,6 @@ void main() {
     } else {
         c = lit + environment(r)*(.075+.42*rim) + base*emit;
     }
-    c += lightPool(v_world,n) * (.28+.72*base);
+    c += lightPool(v_world,n) * (.28+.72*base) + quakeLight(v_world)*(.3+base);
     color = vec4(fogged(c, v_world), 1.);
 }

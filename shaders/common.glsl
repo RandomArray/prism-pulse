@@ -5,7 +5,7 @@ uniform vec3 eye, lead, sun, sun_color, sky_top, sky_horizon, fog_color, accent;
 uniform float fog_density, time, pulse, glow_gain, hue, stars, aurora, clip_y, build, beat_phase;
 uniform int clouds;
 uniform vec4 levels, drums;
-uniform vec3 gesture;
+uniform vec3 gesture, powers, power_age;
 uniform float note;
 uniform vec2 viewport;
 uniform sampler2D audio, noise_map, reflection_map;
@@ -62,6 +62,15 @@ vec3 lightPool(vec3 p, vec3 n) {
     float r2 = dot(l,l);
     float fade = (.2 + .8*max(dot(normalize(l),n),0.))/(1.+.028*r2);
     return shift(accent) * fade * (.24 + .35*drums.w + .32*drums.x) * glow_gain;
+}
+// Ability 1: a wave that rolls out from the lead across the land and everything on it.
+float quake(vec3 p, float width) {
+    if (powers.x <= 0.) return 0.;
+    float d = (distance(p.xz,lead.xz) - power_age.x*62.)/width;
+    return exp(-d*d)*powers.x;
+}
+vec3 quakeLight(vec3 p) {
+    return shift(accent)*quake(p,3.2)*1.5*glow_gain;
 }
 vec3 environment(vec3 r) {
     float stripe = abs(r.y - .24 * sin(5.*r.x + 3.*r.z + .28*time));

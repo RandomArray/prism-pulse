@@ -42,7 +42,7 @@ void main() {
     float h = hash(cell);
     float size = .19 + .13 * sin(time * 1.1 + h*950.);
     float star = (1.-smoothstep(.0, size+.09, length(fract(uv)-.5))) * step(.963,h);
-    c += star * stars * smoothstep(.03,.35,d.y) * (.85 + levels.z + build + 1.4*drums.z);
+    c += star * max(stars,powers.y) * smoothstep(.03,.35,d.y) * (.85 + powers.y + levels.z + build + 1.4*drums.z);
     c = planetLight(d,c);
     if (d.y > .005) {
         vec2 q = (d.xz * 3.5 / (d.y + .09) + eye.xz * .012) + vec2(time*.048,0.);
@@ -60,7 +60,19 @@ void main() {
     float bend = sin(5.*angle + .35*time + sin(8.*angle - .3*time));
     float y = d.y - .32 - .1*gesture.z - .13*bend - .065*sin(13.*angle + time*.26);
     float veil = exp(-abs(y) * (y > 0. ? 6. : 32.)) * smoothstep(.02,.18,d.y);
-    c += shift(palette(.39 + .33*x + y*.5 + .15*gesture.y)) * veil * (.09 + wave*.62) * aurora *
+    c += shift(palette(.39 + .33*x + y*.5 + .15*gesture.y)) * veil * (.09 + wave*.62 + .3*powers.y) * (aurora + 1.5*powers.y) *
          (.42 + field(vec2(angle*140.,time*.3))) * (1.+build*.6) * glow_gain;
+    // Ability 2 also calls down meteors.
+    if (powers.y > 0.) for (int i=0;i<7;i++) {
+        float k = float(i), life = power_age.y*.9-k*.17;
+        if (life < 0.) continue;
+        float q = fract(life), id = hash(vec2(k*7.,floor(life)));
+        vec2 from = vec2(id*TAU-3.1416,.55+.5*hash(vec2(k,floor(life)+9.)));
+        vec2 way = normalize(vec2(id-.5,-.6));
+        vec2 v = p-from-way*q*.9;
+        v.x = mod(v.x+3.1416,TAU)-3.1416;
+        float along = clamp(dot(v,-way),0.,.3*smoothstep(0.,.3,q));
+        c += (sun_color+.4)*(.0014/(length(v+way*along)+.001))*exp(-along*9.)*(1.-q)*powers.y;
+    }
     color = vec4(c, 1.);
 }
