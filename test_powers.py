@@ -11,6 +11,7 @@ import numpy as np
 
 import fleet
 import fleetgl
+import kit
 import main
 import scenery
 from powers import FUSIONS, LENSES, LOOKS, REST, Moment, Moments, Powers, Quality, Rack
@@ -139,7 +140,8 @@ def load_visual(name):
 
 class SteadyCameraTests(unittest.TestCase):
     def test_music_never_moves_the_camera(self):
-        for name in ("event-horizon", "labyrinth", "mandelbulb-titan", "hyperbolic-halls"):
+        for name in ("event-horizon", "labyrinth", "mandelbulb-titan", "hyperbolic-halls", "synapse-forest",
+                     "polytope-120", "infinite-library", "clockwork-canyon", "murmuration"):
             with self.subTest(preset=name):
                 self.check(load_visual(name))
 
@@ -156,7 +158,7 @@ class SteadyCameraTests(unittest.TestCase):
                     hat=hit, sub=hit, melody=hit, sway=hit * (-1) ** (i // 15), pulse=hit))
                 views.append(np.concatenate(scene.camera()))
             paths.append(np.array(views))
-            self.assertEqual(min(scene.echoes) < 1., bool(loud))
+            self.assertEqual(min(getattr(scene, "ears", scene).echoes) < 1., bool(loud))
         np.testing.assert_allclose(*paths)
 
 
@@ -182,11 +184,47 @@ class GeometryTests(unittest.TestCase):
             self.assertLess(abs(again - orbit[preperiod]), 1e-12)
             self.assertGreater(abs(multiplier), 1.)
 
+    def test_the_120_cell_is_complete_and_regular(self):
+        corners, edges, faces = load_visual("polytope-120").polytope()
+        self.assertEqual((len(corners), len(edges), len(faces)), (600, 1200, 720))
+        np.testing.assert_allclose(np.linalg.norm(corners, axis=1), 1.)
+        lengths = np.linalg.norm(corners[edges[:, 0]] - corners[edges[:, 1]], axis=1)
+        np.testing.assert_allclose(lengths, lengths[0])
+        self.assertTrue((np.bincount(edges.ravel()) == 4).all())
+        rings = corners[faces]
+        np.testing.assert_allclose(np.linalg.norm(rings - np.roll(rings, 1, axis=1), axis=2), lengths[0])
+
+    def test_neurons_grow_without_gaps(self):
+        rows = load_visual("synapse-forest").grow(np.random.default_rng(3))
+        self.assertTrue(np.isfinite(rows).all())
+        balls = rows[:, 15] > 1.5
+        self.assertTrue(balls[0] and (rows[:, [3, 7]] > 0).all())
+        reach = np.linalg.norm(rows[~balls, 4:7] - rows[~balls, :3], axis=1)
+        self.assertTrue(((reach > .08) & (reach < .13)).all())
+
     def test_hyperbolic_rooms_join_at_right_angles(self):
         module = load_visual("hyperbolic-halls")
         products = module.FACES @ np.diag(module.METRIC) @ module.FACES.T
         np.testing.assert_allclose(np.diag(products), 1.)
         self.assertEqual(int((np.abs(products) < 1e-9).sum()), 12 * 5)
+
+
+class ListenerTests(unittest.TestCase):
+    def test_loud_music_only_moves_it_gradually(self):
+        ears = kit.Listener(mock.MagicMock())
+        quiet, loud = [SimpleNamespace(time=0., bands=(v,) * 3, sub=v, hat=v, melody=v, kick=v) for v in (0., 1.)]
+        ears.hear(quiet)
+        loud.time = 1 / 60
+        self.assertAlmostEqual(ears.hear(loud), 1 / 60)
+        self.assertLess(max(ears.mood), .06)
+        self.assertEqual(min(ears.echoes), 0.)
+        # A second kick right away must not launch another wave.
+        for i, value in enumerate((0., 1.), 2):
+            loud.time, loud.kick = i / 60, value
+            ears.hear(loud)
+        self.assertEqual(sum(age < 1. for age in ears.echoes), 1)
+        loud.time = 60.
+        self.assertEqual(ears.hear(loud), .1)
 
 
 class FleetTests(unittest.TestCase):
@@ -225,7 +263,7 @@ class SceneAbilityTests(unittest.TestCase):
         catalog = discover([])
         self.assertIsNone(catalog["wormhole"].abilities)
         declared = [p for p in catalog.values() if p.abilities and p.kind != "world"]
-        self.assertGreaterEqual(len(declared), 16)
+        self.assertGreaterEqual(len(declared), 21)
         for preset in declared:
             code = preset.path.read_text(encoding="utf-8")
             for index, axis in enumerate("xyz"):

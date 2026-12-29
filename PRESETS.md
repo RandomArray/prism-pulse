@@ -156,6 +156,10 @@ Python presets can `import kit` for common building blocks:
 | `kit.box()` | A unit cube as `(36, 6)` float32 triangles |
 | `kit.text_texture(ctx, text, size, color)` | An RGBA texture of rendered text; release it when done |
 | `kit.Resources(ctx)` | An owner for GL objects: `program(vertex, fragment)`, `screen(fragment)` for a full-screen pass, `surface(size)` for a floating-point off-screen image, `keep(resource)` and one `release()` for all of them |
+| `kit.Listener(resources)` | Turns music into slow light. Call `hear(frame)` once per frame for the time step, then `listen(frame, target, audio)` for uniforms to pass to your program |
+| `kit.LISTEN_GLSL` | Paste after `FRAME_GLSL` to use what the listener hears: `tone(x)` for the smoothed spectrum, `mood` for eased bass, highs and melody, and `echo(distance, speed, sharpness)` for soft waves launched by kicks |
+| `kit.approach(value, target, step, seconds)` | Eases a value toward a target at any frame rate |
+| `kit.view_basis(eye, target, up)` | Eye, right, up and forward for a ray-marched camera |
 | `kit.FRAME_GLSL` | A fragment shader header that declares the frame uniforms below |
 | `kit.set_frame(program, frame, **extra)` | Sets the frame uniforms the program uses, plus your own |
 | `kit.set_uniforms(program, **values)` | Sets uniforms by name and skips any the compiler removed |

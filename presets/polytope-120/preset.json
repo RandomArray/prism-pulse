@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "polytope-120",
+  "title": "The 120-Cell / 4D",
+  "kind": "python",
+  "knobs": ["Flow", "Thickness", "Hue", "Glow"],
+  "abilities": ["Inside Out", "Stained Glass", "Hopf Rings"],
+  "scale": 1.0,
+  "bloom": true,
+  "trails": false
+}

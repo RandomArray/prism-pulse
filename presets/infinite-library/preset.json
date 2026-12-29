@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "infinite-library",
+  "title": "Infinite Library / 3D",
+  "kind": "python",
+  "knobs": ["Descent", "Lamplight", "Hue", "Lettering"],
+  "abilities": ["Flight of Books", "Moonfall", "Living Ink"],
+  "scale": 0.6,
+  "bloom": true,
+  "trails": false
+}
