@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "balloon-dawn",
+  "title": "Balloon Dawn / Sky",
+  "kind": "python",
+  "knobs": ["Drift", "Mist", "Hue", "Sunlight"],
+  "abilities": ["All Burners", "Balloon Fiesta", "Night Glow"],
+  "scale": 0.55,
+  "bloom": true,
+  "trails": false
+}

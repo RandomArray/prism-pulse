@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "world-tree",
+  "title": "World Tree / Seasons",
+  "kind": "python",
+  "knobs": ["Orbit", "Fireflies", "Hue", "Glow"],
+  "abilities": ["Turn the Season", "Great Gust", "Awakening"],
+  "scale": 1.0,
+  "bloom": true,
+  "trails": false
+}

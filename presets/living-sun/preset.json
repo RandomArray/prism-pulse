@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "living-sun",
+  "title": "Living Sun / Corona",
+  "kind": "python",
+  "knobs": ["Drift", "Activity", "Hue", "Corona"],
+  "abilities": ["Solar Flare", "Magnetic Storm", "Total Eclipse"],
+  "scale": 0.7,
+  "bloom": true,
+  "trails": false
+}

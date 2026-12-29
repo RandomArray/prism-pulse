@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "rose-window",
+  "title": "Rose Window / Light",
+  "kind": "python",
+  "knobs": ["Glide", "Sunlight", "Hue", "Haze"],
+  "abilities": ["Turn the Rose", "Sunburst", "Thousand Candles"],
+  "scale": 0.58,
+  "bloom": true,
+  "trails": false
+}

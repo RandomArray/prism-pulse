@@ -11,6 +11,7 @@ import pygame as pg
 import pygame.midi as midi_module
 
 from beats import BeatTracker, Frame
+from gallery import Favorites, Gallery
 from performance import Groove, STYLES, duration
 from powers import FUSIONS, LENSES, LOOKS, Moment, Moments, Powers, Quality, Rack
 from phrases import at_boundary, auto_due as phrase_auto_due, phases, phrase_known
@@ -202,6 +203,8 @@ def perform(args, source, catalog, midi, renderer):
     show_hud = args.hud and not args.clean
     monitor = args.monitor and not args.clean
     show_help = False
+    favorites = Favorites(HERE / "favorites.json")
+    gallery = Gallery(catalog, favorites)
     blackout = False
     knob = 0
     knobs = [.5] * 4
@@ -250,7 +253,23 @@ def perform(args, source, catalog, midi, renderer):
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return
+            if gallery.open and event.type in (pg.KEYDOWN, pg.MOUSEBUTTONDOWN, pg.MOUSEMOTION, pg.MOUSEWHEEL) and (
+                    getattr(event, "key", None) != pg.K_F11):
+                chosen = gallery.handle(event)
+                if chosen is not None:
+                    deck.queued, deck.armed = chosen, False
+                    requested = True
+                if not gallery.open:
+                    pg.mouse.set_visible(not fullscreen)
+                continue
             if event.type == pg.KEYDOWN:
+                if event.key == pg.K_TAB and not getattr(event, "mod", 0) & pg.KMOD_ALT:
+                    if not blackout:
+                        show_help = looking = False
+                        pg.event.set_grab(False)
+                        gallery.show(renderer.active)
+                        pg.mouse.set_visible(True)
+                    continue
                 if (event.key == pg.K_QUESTION or getattr(event, "unicode", "") == "?" or
                         (event.key == pg.K_SLASH and getattr(event, "mod", 0) & pg.KMOD_SHIFT)):
                     show_help = not show_help
@@ -264,7 +283,7 @@ def perform(args, source, catalog, midi, renderer):
                     else:
                         window.set_fullscreen(desktop=True)
                     fullscreen = not fullscreen
-                    pg.mouse.set_visible(not fullscreen)
+                    pg.mouse.set_visible(gallery.open or not fullscreen)
                     continue
                 if event.key == pg.K_ESCAPE and camera.free:
                     camera.free = False
@@ -374,6 +393,9 @@ def perform(args, source, catalog, midi, renderer):
             elif action == "blackout":
                 blackout = not blackout
                 show_help = False
+                if gallery.open:
+                    gallery.close()
+                    pg.mouse.set_visible(not fullscreen)
             elif action == "reload":
                 reload_preset = True
             elif action.startswith("knob-"):
@@ -421,6 +443,7 @@ def perform(args, source, catalog, midi, renderer):
         elif reload_preset or reroll:
             key = renderer.active
         else:
+            deck.favorites = favorites.keys
             key = deck.take(renderer.active, requested=requested,
                             on_beat=at_boundary(timing, beat, arm_unit),
                             locked=bpm is not None, auto_due=auto_due)
@@ -499,7 +522,7 @@ def perform(args, source, catalog, midi, renderer):
             hud = notice
 
         move = [0., 0., 0.]
-        if camera.free:
+        if camera.free and not gallery.open:
             pressed = pg.key.get_pressed()
             for flight_key, direction in FLIGHT.items():
                 if pressed[flight_key]:
@@ -521,8 +544,10 @@ def perform(args, source, catalog, midi, renderer):
             render_frame = groove.apply(render_frame, timing, decay)
             audio = tracker.audio_texture(AUDIO_WIDTH, decay)
             previous = renderer.active
-            renderer.draw(render_frame, audio, None if show_help else hud, mix, blackout)
-            if show_help and not blackout:
+            renderer.draw(render_frame, audio, None if show_help or gallery.open else hud, mix, blackout)
+            if gallery.open and not blackout:
+                renderer.draw_gallery(gallery)
+            elif show_help and not blackout:
                 renderer.draw_help()
             elif monitor and not blackout:
                 renderer.draw_monitor(timing)

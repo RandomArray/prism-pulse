@@ -75,7 +75,7 @@ class Transitions:
         radial = {"wormhole", "event-horizon", "vector-bloom", "kaleido-cathedral", "gyroid-cavern", "mercury-choir",
                   "mandala-engine", "infinite-relic", "galaxy-forge", "storm-cathedral", "mandelbrot-abyss", "hyperbolic-halls",
                   "polytope-120", "infinite-library", "clockwork-canyon", "cylinder-world", "spiral-gallery",
-                  "tesseract-library"}
+                  "tesseract-library", "living-sun", "rose-window", "ice-crystal"}
         if "aurelia-drift" in (previous.id, incoming.id):
             choices += ["weave", "ribbon", "morph"]
         if "tidal-orbit" in (previous.id, incoming.id):

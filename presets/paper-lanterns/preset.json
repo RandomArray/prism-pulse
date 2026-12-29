@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "paper-lanterns",
+  "title": "Paper Lanterns / Cutout",
+  "kind": "python",
+  "knobs": ["Travel", "Wind", "Hue", "Lamplight"],
+  "abilities": ["Crane Flight", "Sky Lanterns", "First Snow"],
+  "scale": 0.6,
+  "bloom": true,
+  "trails": false
+}

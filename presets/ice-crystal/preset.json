@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "ice-crystal",
+  "title": "Ice Crystal / Macro",
+  "kind": "python",
+  "knobs": ["Drift", "Detail", "Hue", "Prism"],
+  "abilities": ["Grow Again", "Rainbow Fire", "Snowfall"],
+  "scale": 0.7,
+  "bloom": true,
+  "trails": false
+}

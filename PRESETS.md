@@ -57,6 +57,9 @@ Add more folders to the pack or pass `--preset-dir` repeatedly.
 `--list-presets` shows what was loaded. Restart to discover new presets or
 manifest changes; edits to files inside the active preset folder reload live.
 
+An optional 16:9 `thumb.jpg` in the preset folder is its picture in the scene browser.
+For built-in scenes, `thumbnails.py` renders it.
+
 ## Quick path: GLSL
 
 Write `vec3 render(vec2 uv)` and return RGB. The host supplies `#version 330 core`,

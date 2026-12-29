@@ -425,6 +425,7 @@ class Visualizer:
         self.hud_text = None
         self.monitor_tex = None
         self.help_tex = None
+        self.gallery_tex = None
         self.preset = None
         self.effect = None
         self.error = None
@@ -831,6 +832,20 @@ class Visualizer:
         self.ctx.blend_func = gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA
         self.ctx.enable(gl.BLEND)
         self.text(self.help_tex, np.eye(4), (0., 0., 0.), size, 1.)
+
+    def draw_gallery(self, gallery):
+        """Show the scene browser, uploading its picture only when something changed."""
+        size = self.output_size
+        if self.gallery_tex is None or self.gallery_tex.size != size:
+            if self.gallery_tex is not None:
+                self.gallery_tex.release()
+            self.gallery_tex = self.ctx.texture(size, 4)
+            gallery.dirty = True
+        if gallery.dirty:
+            self.gallery_tex.write(pg.image.tobytes(gallery.picture(size), "RGBA", True))
+        self.ctx.blend_func = gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA
+        self.ctx.enable(gl.BLEND)
+        self.text(self.gallery_tex, np.eye(4), (0., 0., 0.), (2., 2.), 1.)
 
     def draw_monitor(self, signal):
         """Show the detector output before motion controls change it."""

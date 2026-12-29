@@ -4,10 +4,10 @@ import pygame as pg
 
 
 MIX = (
+    ("Tab", "See every scene, search and pick"),
     ("Left / Right", "Browse the next scene"),
     ("Space", "Take the cue now or shuffle"),
-    ("Enter", "Take on the next bar"),
-    ("P", "Take on the next phrase"),
+    ("Enter / P", "Take on the next bar / phrase"),
     ("T", "Cycle transition styles"),
     ("A", "Toggle automatic changes"),
     ("R", "Reroll the current scene"),
