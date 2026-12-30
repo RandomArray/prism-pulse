@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "endless-ascent",
+  "title": "Endless Ascent / 3D",
+  "kind": "python",
+  "knobs": ["Turning", "Procession", "Hue", "Sunlight"],
+  "abilities": ["Show the Trick", "Lantern March", "Sea of Clouds"],
+  "scale": 0.75,
+  "bloom": true,
+  "trails": false
+}

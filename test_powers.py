@@ -156,7 +156,10 @@ class SteadyCameraTests(unittest.TestCase):
                      "tidal-orbit", "wormhole", "gyroid-cavern", "kaleido-cathedral",
                      "cube-void", "star-whale", "spectrum-stage",
                      "quaternion-julia", "mercury-choir", "aurelia-drift",
-                     "hypercube", "vector-bloom"):
+                     "hypercube", "vector-bloom", "salt-mirror", "great-falls",
+                     "cosmic-hourglass", "endless-stairs", "living-network",
+                     "slot-canyon", "sky-terraces", "the-iris", "tokamak", "stardust-forms",
+                     "three-gravities", "endless-ascent", "both-sides", "every-floor"):
             with self.subTest(preset=name):
                 self.check(load_visual(name))
 

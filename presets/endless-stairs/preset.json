@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "endless-stairs",
+  "title": "Endless Stairs / 3D",
+  "kind": "python",
+  "knobs": ["Flight", "Haze", "Hue", "Lanterns"],
+  "abilities": ["Turn Gravity", "Festival Lights", "Fold Space"],
+  "scale": 0.5,
+  "bloom": true,
+  "trails": false
+}

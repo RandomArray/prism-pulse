@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "stardust-forms",
+  "title": "Stardust Forms / 3D",
+  "kind": "python",
+  "knobs": ["Change", "Swirl", "Hue", "Glow"],
+  "abilities": ["Shatter", "Quick Change", "Light Trails"],
+  "scale": 1.0,
+  "bloom": true,
+  "trails": false
+}

@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "three-gravities",
+  "title": "Three Gravities / 3D",
+  "kind": "python",
+  "knobs": ["Turning", "Procession", "Hue", "Daylight"],
+  "abilities": ["Pencil Sketch", "Tumble", "Lamplight"],
+  "scale": 0.5,
+  "bloom": true,
+  "trails": false
+}

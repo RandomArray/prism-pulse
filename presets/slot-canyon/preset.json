@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "slot-canyon",
+  "title": "Slot Canyon / 3D",
+  "kind": "python",
+  "knobs": ["Walk", "Dust", "Hue", "Sunlight"],
+  "abilities": ["Noon Sun", "Flash Flood", "Starlight"],
+  "scale": 0.7,
+  "bloom": true,
+  "trails": false
+}

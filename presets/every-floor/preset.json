@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "every-floor",
+  "title": "Every Wall a Floor / 3D",
+  "kind": "python",
+  "knobs": ["Drift", "Clutter", "Hue", "Light"],
+  "abilities": ["Tumble", "Weightless", "Lights Out"],
+  "scale": 0.55,
+  "bloom": true,
+  "trails": false
+}

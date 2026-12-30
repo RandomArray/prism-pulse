@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "living-network",
+  "title": "Living Network / 3D",
+  "kind": "python",
+  "knobs": ["Growth", "Reach", "Hue", "Glow"],
+  "abilities": ["Feast", "Scatter", "Deep Pulse"],
+  "scale": 0.85,
+  "bloom": true,
+  "trails": false
+}

@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "cosmic-hourglass",
+  "title": "Cosmic Hourglass / 3D",
+  "kind": "python",
+  "knobs": ["Flow", "Spiral", "Hue", "Glow"],
+  "abilities": ["Turn the Glass", "Stop Time", "Supernova"],
+  "scale": 0.75,
+  "bloom": true,
+  "trails": false
+}
