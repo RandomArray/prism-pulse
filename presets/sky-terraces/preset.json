@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "sky-terraces",
+  "title": "Sky Terraces / 3D",
+  "kind": "python",
+  "knobs": ["Flight", "Mist", "Hue", "Sunlight"],
+  "abilities": ["Green Season", "Lantern Night", "Sea of Clouds"],
+  "scale": 0.7,
+  "bloom": true,
+  "trails": false
+}

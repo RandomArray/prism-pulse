@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "tokamak",
+  "title": "Tokamak / 3D",
+  "kind": "python",
+  "knobs": ["Flight", "Twist", "Hue", "Plasma"],
+  "abilities": ["Ignition", "Field Lines", "Disruption"],
+  "scale": 0.6,
+  "bloom": true,
+  "trails": false
+}

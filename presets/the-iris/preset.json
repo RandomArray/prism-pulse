@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "the-iris",
+  "title": "The Iris / 3D",
+  "kind": "python",
+  "knobs": ["Drift", "Pupil", "Hue", "Shine"],
+  "abilities": ["Cosmos Within", "Wildfire", "Cat's Eye"],
+  "scale": 0.9,
+  "bloom": true,
+  "trails": false
+}

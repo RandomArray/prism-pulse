@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "both-sides",
+  "title": "Both Sides / 3D",
+  "kind": "python",
+  "knobs": ["Climb", "Haze", "Hue", "Light"],
+  "abilities": ["Flip Gravity", "Candlelight", "Long Fall"],
+  "scale": 0.52,
+  "bloom": true,
+  "trails": false
+}

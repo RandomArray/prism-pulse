@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "salt-mirror",
+  "title": "Salt Mirror / 3D",
+  "kind": "python",
+  "knobs": ["Drift", "Ripples", "Hue", "Starlight"],
+  "abilities": ["Star Fall", "Galaxy Rise", "Dawn"],
+  "scale": 0.8,
+  "bloom": true,
+  "trails": false
+}

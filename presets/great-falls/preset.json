@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "great-falls",
+  "title": "Great Falls / 3D",
+  "kind": "python",
+  "knobs": ["Current", "Mist", "Hue", "Sunlight"],
+  "abilities": ["Double Rainbow", "Deep Freeze", "Moonlight"],
+  "scale": 0.7,
+  "bloom": true,
+  "trails": false
+}

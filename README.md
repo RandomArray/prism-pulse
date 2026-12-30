@@ -1,9 +1,15 @@
 # Prism Pulse
 
 Prism Pulse is a standalone, MilkDrop-inspired music visualizer for Windows.
-Mix 88 audio-reactive scenes with 12 transition styles using the keyboard,
+Mix 102 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
+
+![A hall with three gravities, an impossible staircase, a two-sided spiral stair and a house where every wall is a floor](preview/Impossible-Stairs.png)
+
+![A sandstone canyon, flooded terraces, a living eye, a fusion reactor and forms made of stardust](preview/Canyon-Iris-and-Stardust.png)
+
+![A starlit salt flat, a horseshoe of waterfalls, a galaxy in an hourglass, endless stairs and a living network](preview/Salt-Falls-and-Stairs.png)
 
 ![Neon tubes shaped into a tesseract, a lotus on a night pond and marbled wet paint](preview/Neon-Lotus-and-Paint.png)
 
@@ -244,6 +250,42 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
   then begins a new approach. Music only touches the light: each frequency warms
   its own orbit, kicks send soft echoes across the disk and highs stir the stars.
   (Polar Jets, Star Feast, Plunge)
+- **Salt Mirror** (`salt-mirror`): a traveler with a lantern stands on a flooded
+  salt flat that reflects the whole Milky Way. Kicks send ripples from their
+  feet. (Star Fall, Galaxy Rise, Dawn)
+- **Great Falls** (`great-falls`): a horseshoe of waterfalls thunders into a
+  green gorge full of spray. (Double Rainbow, Deep Freeze, Moonlight)
+- **Cosmic Hourglass** (`cosmic-hourglass`): a galaxy drains through the neck of
+  an hourglass, star by star, into a hill of light.
+  (Turn the Glass, Stop Time, Supernova)
+- **Endless Stairs** (`endless-stairs`): stone bridges and stairs repeat in every
+  direction, and robed walkers climb them each by their own gravity.
+  (Turn Gravity, Festival Lights, Fold Space)
+- **Living Network** (`living-network`): 262,144 simulated creatures in two
+  colonies follow each other's trails and grow glowing roads that never settle.
+  (Feast, Scatter, Deep Pulse)
+- **Slot Canyon** (`slot-canyon`): a walk between sandstone walls carved like
+  silk, where dust drifts through the sunbeams. (Noon Sun, Flash Flood, Starlight)
+- **Sky Terraces** (`sky-terraces`): a slow flight over flooded rice terraces at
+  sunrise, with mist in the valleys. (Green Season, Lantern Night, Sea of Clouds)
+- **The Iris** (`the-iris`): a living eye, close enough to see every fiber. The
+  pupil opens gently with the bass. (Cosmos Within, Wildfire, Cat's Eye)
+- **Tokamak** (`tokamak`): fly round the inside of a fusion reactor, beside a
+  ring of plasma held by magnets. (Ignition, Field Lines, Disruption)
+- **Stardust Forms** (`stardust-forms`): 320,000 grains of light gather into a
+  tree, a butterfly, a helix, a galaxy, a ribbon, a heart and a ringed planet.
+  (Shatter, Quick Change, Light Trails)
+- **Three Gravities** (`three-gravities`): a sunlit hall inspired by M. C.
+  Escher's *Relativity*, where one walker's wall is another's floor. Music climbs
+  the steps as light. (Pencil Sketch, Tumble, Lamplight)
+- **Endless Ascent** (`endless-ascent`): hooded walkers climb an impossible
+  staircase that always goes up and always meets itself, from every side.
+  (Show the Trick, Lantern March, Sea of Clouds)
+- **Both Sides** (`both-sides`): an endless spiral stair, walked on from above and
+  from below. (Flip Gravity, Candlelight, Long Fall)
+- **Every Wall a Floor** (`every-floor`): a house without end where all six sides
+  of every room are floors, and someone lives on each.
+  (Tumble, Weightless, Lights Out)
 - **World Turtle** (`world-turtle`): a star turtle swims through a nebula with
   a whole world on its back: islands, a sea that pours over the edge, and a
   small sun and moon. Notes light the seams of its shell. *Living Shell* fills
