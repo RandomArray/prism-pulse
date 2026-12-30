@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "op-art",
+  "title": "Op Art / 3D",
+  "kind": "python",
+  "knobs": ["Drift", "Bulge", "Hue", "Color"],
+  "abilities": ["Black and White", "Rolling Sea", "Whirl"],
+  "scale": 1.0,
+  "bloom": true,
+  "trails": false
+}

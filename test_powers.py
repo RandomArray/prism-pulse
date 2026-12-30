@@ -159,7 +159,8 @@ class SteadyCameraTests(unittest.TestCase):
                      "hypercube", "vector-bloom", "salt-mirror", "great-falls",
                      "cosmic-hourglass", "endless-stairs", "living-network",
                      "slot-canyon", "sky-terraces", "the-iris", "tokamak", "stardust-forms",
-                     "three-gravities", "endless-ascent", "both-sides", "every-floor"):
+                     "three-gravities", "endless-ascent", "both-sides", "every-floor",
+                     "picture-within", "impossible-triangle", "vase-or-faces", "hidden-pictures", "nothing-moves", "op-art"):
             with self.subTest(preset=name):
                 self.check(load_visual(name))
 

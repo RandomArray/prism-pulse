@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "hidden-pictures",
+  "title": "Hidden Pictures / 3D",
+  "kind": "python",
+  "knobs": ["Turning", "Bead Size", "Hue", "Light"],
+  "abilities": ["Scatter", "Gold Leaf", "Hurry"],
+  "scale": 1.0,
+  "bloom": true,
+  "trails": false
+}

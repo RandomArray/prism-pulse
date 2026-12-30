@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "picture-within",
+  "title": "Picture Within / 3D",
+  "kind": "python",
+  "knobs": ["Zoom", "Rug", "Hue", "Light"],
+  "abilities": ["Spiral", "Way Out", "Night Visit"],
+  "scale": 0.6,
+  "bloom": true,
+  "trails": false
+}
