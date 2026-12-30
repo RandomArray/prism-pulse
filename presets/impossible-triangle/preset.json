@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "impossible-triangle",
+  "title": "Impossible Triangle / 3D",
+  "kind": "python",
+  "knobs": ["Zoom", "Sway", "Hue", "Glow"],
+  "abilities": ["Show the Trick", "Neon", "Rush"],
+  "scale": 0.9,
+  "bloom": true,
+  "trails": false
+}

@@ -1,9 +1,11 @@
 # Prism Pulse
 
 Prism Pulse is a standalone, MilkDrop-inspired music visualizer for Windows.
-Mix 102 audio-reactive scenes with 12 transition styles using the keyboard,
+Mix 108 audio-reactive scenes with 12 transition styles using the keyboard,
 a MIDI controller, or automatic changes timed to the music. Trigger each scene's
 abilities, bend it through a rack of lenses and looks, or fuse two live scenes.
+
+![A gallery inside its own painting, impossible triangles, a vase that is two faces, a picture hidden in beads, discs that seem to turn and swelling op art](preview/Optical-Illusions.png)
 
 ![A hall with three gravities, an impossible staircase, a two-sided spiral stair and a house where every wall is a floor](preview/Impossible-Stairs.png)
 
@@ -286,6 +288,19 @@ Abilities are in parentheses, in the order of keys **5**, **6** and **7**.
 - **Every Wall a Floor** (`every-floor`): a house without end where all six sides
   of every room are floors, and someone lives on each.
   (Tumble, Weightless, Lights Out)
+- **Picture Within** (`picture-within`): zoom for ever into a painting of the
+  gallery it hangs in. *Spiral* winds all the frames into one.
+  (Spiral, Way Out, Night Visit)
+- **Impossible Triangle** (`impossible-triangle`): impossible triangles inside
+  impossible triangles, still joined however they turn. (Show the Trick, Neon, Rush)
+- **Vase or Faces** (`vase-or-faces`): a marble vase, or two faces about to speak.
+  The light decides which. (Two Faces, Conversation, Golden Cracks)
+- **Hidden Pictures** (`hidden-pictures`): 46,000 beads drift as a shapeless cloud
+  until you see them from the right side. (Scatter, Gold Leaf, Hurry)
+- **Nothing Moves** (`nothing-moves`): rings of colored tiles that seem to turn by
+  themselves. Look straight at one and it stops. (Truly Turn, New Colors, Tunnel)
+- **Op Art** (`op-art`): a flat grid of circles and squares swells into spheres.
+  (Black and White, Rolling Sea, Whirl)
 - **World Turtle** (`world-turtle`): a star turtle swims through a nebula with
   a whole world on its back: islands, a sea that pours over the edge, and a
   small sun and moon. Notes light the seams of its shell. *Living Shell* fills

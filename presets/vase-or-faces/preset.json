@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "vase-or-faces",
+  "title": "Vase or Faces / 3D",
+  "kind": "python",
+  "knobs": ["Pace", "Fluting", "Hue", "Light"],
+  "abilities": ["Two Faces", "Conversation", "Golden Cracks"],
+  "scale": 0.8,
+  "bloom": true,
+  "trails": false
+}

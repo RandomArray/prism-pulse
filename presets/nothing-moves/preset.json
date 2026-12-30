@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "nothing-moves",
+  "title": "Nothing Moves / 3D",
+  "kind": "python",
+  "knobs": ["Drift", "Spokes", "Hue", "Contrast"],
+  "abilities": ["Truly Turn", "New Colors", "Tunnel"],
+  "scale": 1.0,
+  "bloom": true,
+  "trails": false
+}
